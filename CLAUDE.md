@@ -16,9 +16,14 @@ Syllabus Analysis App：卒業研究「シラバスからのLLMスキル抽出�
 npm run dev     # 開発サーバー (http://localhost:3000)
 npm run build   # 本番ビルド（変更後は必ず通ることを確認）
 npm run lint    # ESLint
+npm test        # 計算部分の自動テスト（Vitest。1回実行して終わる）
 ```
 
-テストフレームワークは未導入。変更後は最低限 `npm run lint`（0 errors / 0 warnings を維持）と `npm run build` を実行する。
+変更後は最低限 `npm test`、`npm run lint`（0 errors / 0 warnings を維持）、`npm run build` を実行する。
+
+- テストの対象は `src/lib/vectorUtils.ts` の計算だけ（`src/lib/__tests__/`）。画面、`/api/chat`、PDF 取り込みのテストはない。Supabase と OpenAI には接続せず、`.env.local` も読まない。
+- テストが失敗したときは、期待値を今の出力に合わせて直さない。期待値は手計算か下の「計算ロジックの要点」から求めたもので、失敗は計算が変わったことを示す。
+- Windows で全テストが `Cannot read properties of undefined (reading 'config')` で失敗するときは、作業フォルダのドライブ文字が小文字（`c:\`）になっている。`cd C:\...` と大文字で開き直して実行する（Vitest が2つのパスで読み込まれるため）。
 
 ## 環境変数（`.env.local`）
 
@@ -75,6 +80,7 @@ src/
                     univFilter.ts（大学フィルター）, enrolledCoursesStore.ts（履修リストの共通ストア）,
                     recordFields.ts（階層混在レコードの列アクセス）, postgrestFilter.ts（.or() のエスケープ）,
                     excludedUnits.ts（学部の単位で除く科目群）
+  lib/__tests__/    vectorUtils.ts の自動テスト（機能ごとに分割。共通の架空データは helpers.ts）
   locales/          ja.ts, en.ts
   types/            database.ts（DB 型）, actions.ts（AI アクション型）
 docs/               nginx-rate-limit.md（学内 VM の Nginx limit_req 設定例）
@@ -93,10 +99,10 @@ docs/               nginx-rate-limit.md（学内 VM の Nginx limit_req 設定�
 - 正規化は `applyNormalization`（`normalizeByGroup`）を通す。全 24 スキルのときは知識 12 軸と汎用 12 軸を**別々に**正規化して連結する（知識・汎用それぞれ合計 100%、24 軸の合計は 200%）。分析用リポジトリの `normalize_by_group` および事前計算済みのクラスタリングと同じ方式。12 軸のときはそのまま正規化する。
 - マクロ支援の「理想ベクトル」は、全次元 3.0 の一様ベクトルを上記の方法で L1 正規化したもの（24 次元でも 12 次元でも各軸 1/12。スキルの均等さを測る基準）。
 - スキル補完の `synergy` は (sim_A + 最大値結合の理想達成度) / 2。既定のアプローチは `synergy` のまま。
-- **カバー率**（`calculateCoverage`。分析用リポジトリ `program_n/eval_program/coverage.py` の新しい定義と同じ。旧定義は入れない）：汎用 12 軸だけで計算する。`gap[i] = max(0, 理想[i] − 基準[i])`、`added[i] = max(0, comb[i] − 基準[i])`、カバー率 = `Σ min(gap, added) / Σ gap`（Σ gap = 0 のときは 1、誰も追加していない時点では 0）。`comb` は基準を含むチームの要素ごとの最大値で、結合した後に正規化し直さない。
+- **カバー率**（`calculateCoverage`。分析用リポジトリ `program_n/eval_program/coverage_metrics.py` の新しい定義と同じ。旧定義は入れない）：汎用 12 軸だけで計算する。`gap[i] = max(0, 理想[i] − 基準[i])`、`added[i] = max(0, comb[i] − 基準[i])`、カバー率 = `Σ min(gap, added) / Σ gap`（Σ gap = 0 のときは 1、誰も追加していない時点では 0）。`comb` は基準を含むチームの要素ごとの最大値で、結合した後に正規化し直さない。
 - **ベスト・ペアと貪欲法の評価指標**：カバー率（既定。最大値結合に固定）とバランス度（汎用 12 軸で、今までのコサイン類似度による理想との近さ。最大値・平均値を選べる）。対象スキルの選択はなく、スコアは汎用 12 軸で計算する。バランス度のときも、表示するカバー率は常に最大値結合で計算する。専門の近さ（`sim_a` = cos(基準の A, 結合後の A)、結合後の A は常に最大値）は表示だけで順位には使わない。スキル補完にはアプローチ `coverage` と表のカバー率の列がある。
-- **貪欲法**（`runMacroGreedyTeamBuild`）：既定は目標モード（目標 90%、選択肢 85 / 90 / 93 / 95%）で、人数指定モード（2〜6）もある。カバー率のときの終了条件は `coverage.py` の `greedy` と同じで、0.999 以上、目標に到達、追加が 10、改善がない（最良の候補でもカバー率が上がらない）。バランス度のときは `runGreedyTeamBuild` をそのまま使う（目標モードの追加の上限は従来どおり 8）。終了の理由（`stopReason`）を画面に表示する。大学の単位では全大学が 90% に届かず「改善がない」で止まる。
-- **カバー率の同点の規則**（`coverageTieOrder`。`coverage.py` の `tie_rule_order` と同じ）：カバー率は不足を埋めきると頭打ちになり同点が多く出るので、行の順序に左右されない規則で選ぶ。カバー率の差が 1e-12 以下なら同点とし、結合後のバランス度 `cos(comb_B, I_B)` が高い方、それでも同じ（差が 1e-12 以下）なら表示名「【大学名】 学科名」の文字コード順で小さい方（`<` で比べる。`localeCompare` は使わない）。差が 1e-12 以下の値が隣り合って連なるときは、まとめて 1 つの同点の組にする。適用するのは `runMacroGreedyTeamBuild` と `calculateMacroPairs` のカバー率のときと、スキル補完の `coverage` アプローチだけ。バランス度の計算（`runGreedyTeamBuild`、`calculateBestPairs`）とスキル補完のほかのアプローチは、従来どおり先に見つけた候補が上になる。
+- **貪欲法**（`runMacroGreedyTeamBuild`）：既定は目標モード（目標 90%、選択肢 85 / 90 / 93 / 95%）で、人数指定モード（2〜6）もある。カバー率のときの終了条件は `coverage_metrics.py` の `greedy` と同じで、0.999 以上、目標に到達、追加が 10、改善がない（最良の候補でもカバー率が上がらない）。バランス度のときは `runGreedyTeamBuild` をそのまま使う（目標モードの追加の上限は従来どおり 8）。終了の理由（`stopReason`）を画面に表示する。大学の単位では全大学が 90% に届かず「改善がない」で止まる。
+- **カバー率の同点の規則**（`coverageTieOrder`。`coverage_metrics.py` の `tie_rule_order` と同じ）：カバー率は不足を埋めきると頭打ちになり同点が多く出るので、行の順序に左右されない規則で選ぶ。カバー率の差が 1e-12 以下なら同点とし、結合後のバランス度 `cos(comb_B, I_B)` が高い方、それでも同じ（差が 1e-12 以下）なら表示名「【大学名】 学科名」の文字コード順で小さい方（`<` で比べる。`localeCompare` は使わない）。差が 1e-12 以下の値が隣り合って連なるときは、まとめて 1 つの同点の組にする。適用するのは `runMacroGreedyTeamBuild` と `calculateMacroPairs` のカバー率のときと、スキル補完の `coverage` アプローチだけ。バランス度の計算（`runGreedyTeamBuild`、`calculateBestPairs`）とスキル補完のほかのアプローチは、従来どおり先に見つけた候補が上になる。
 - **学部の除外**：学部の単位では、`src/lib/excludedUnits.ts` の `EXCLUDED_FACULTIES`（分析用 `config.EXCLUDED_FACULTIES` と同じ。青山学院大学 青山スタンダード科目）を、マクロ支援の 3 ページ、類似度ランキング、レーダー比較の基準・候補から除く。クラスタリングは事前計算のデータなので変えない。
 - ミクロ支援の個人プロファイルは、履修科目ベクトルの単純合計（案 B）。履修リストは localStorage（キー `syllabus_enrolled_courses`）に保存し、DB には書き込まない。読み書きは必ず `src/lib/enrolledCoursesStore.ts` の `useEnrolledCourses()` を通す（各ページで localStorage を直接読まない）。
 - 弱みスキルは `calculatePersonalSkillProfile` の昇順ソートの下位 4 件（同点はスキル定義順で先頭が残る）。推薦画面はこの選び方を変えず、境界と同点で表示外のスキルがあれば注記と一覧を表示するだけにしている。履修 0 件のときは推薦を計算せず、ポートフォリオへの案内を出す。

@@ -46,6 +46,7 @@ npm run dev            # http://localhost:3000
 | `npm run build` | 本番ビルド |
 | `npm run start` | 本番サーバー（ビルド後） |
 | `npm run lint` | ESLint |
+| `npm test` | 計算部分（`src/lib/vectorUtils.ts`）の自動テスト |
 
 Supabase が未設定またはエラーの場合、各ページはモックデータに切り替えて接続エラーのバナーを表示します。
 
