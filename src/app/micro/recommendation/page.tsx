@@ -319,19 +319,19 @@ export default function MicroRecommendationPage() {
             <span className="text-2xs text-slate-500 dark:text-slate-400">{t('micro.recommendation.targetLabel')}</span>
             <button
               onClick={() => setTargetCategory('all')}
-              className={`px-2.5 py-1 rounded text-2xs font-semibold transition ${targetCategory === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600'}`}
+              className={`px-2.5 py-1 rounded text-2xs font-semibold transition ${targetCategory === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
             >
               {t('micro.recommendation.categoryAll')}
             </button>
             <button
               onClick={() => setTargetCategory('knowledge')}
-              className={`px-2.5 py-1 rounded text-2xs font-semibold transition ${targetCategory === 'knowledge' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600'}`}
+              className={`px-2.5 py-1 rounded text-2xs font-semibold transition ${targetCategory === 'knowledge' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
             >
               {t('micro.recommendation.categoryKnowledge')}
             </button>
             <button
               onClick={() => setTargetCategory('general')}
-              className={`px-2.5 py-1 rounded text-2xs font-semibold transition ${targetCategory === 'general' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600'}`}
+              className={`px-2.5 py-1 rounded text-2xs font-semibold transition ${targetCategory === 'general' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
             >
               {t('micro.recommendation.categoryGeneral')}
             </button>

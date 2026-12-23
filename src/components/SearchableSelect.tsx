@@ -42,69 +42,69 @@ export function SearchableSelect({
       case 'emerald':
         return {
           label: 'text-emerald-800 dark:text-emerald-300',
-          icon: 'text-emerald-600',
+          icon: 'text-emerald-600 dark:text-emerald-400',
           border: 'border-emerald-300 dark:border-emerald-700',
           focusRing: 'focus:ring-emerald-500 focus:border-emerald-500',
           activeBg: 'bg-emerald-50 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-100',
-          checkIcon: 'text-emerald-600',
+          checkIcon: 'text-emerald-600 dark:text-emerald-400',
           badgeBg: 'bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200',
           hoverBg: 'hover:bg-emerald-50/70 dark:hover:bg-emerald-950/50',
         };
       case 'teal':
         return {
-          label: 'text-teal-700',
-          icon: 'text-teal-600',
-          border: 'border-teal-200',
+          label: 'text-teal-700 dark:text-teal-300',
+          icon: 'text-teal-600 dark:text-teal-400',
+          border: 'border-teal-200 dark:border-teal-800',
           focusRing: 'focus:ring-teal-500 focus:border-teal-500',
-          activeBg: 'bg-teal-50 text-teal-900',
-          checkIcon: 'text-teal-600',
-          badgeBg: 'bg-teal-100 text-teal-800',
-          hoverBg: 'hover:bg-teal-50/60',
+          activeBg: 'bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200',
+          checkIcon: 'text-teal-600 dark:text-teal-400',
+          badgeBg: 'bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-200',
+          hoverBg: 'hover:bg-teal-50/60 dark:hover:bg-teal-950/30',
         };
       case 'orange':
         return {
-          label: 'text-orange-700',
-          icon: 'text-orange-600',
-          border: 'border-orange-200',
+          label: 'text-orange-700 dark:text-orange-300',
+          icon: 'text-orange-600 dark:text-orange-400',
+          border: 'border-orange-200 dark:border-orange-800',
           focusRing: 'focus:ring-orange-500 focus:border-orange-500',
-          activeBg: 'bg-orange-50 text-orange-900',
-          checkIcon: 'text-orange-600',
-          badgeBg: 'bg-orange-100 text-orange-800',
-          hoverBg: 'hover:bg-orange-50/60',
+          activeBg: 'bg-orange-50 dark:bg-orange-950/60 text-orange-900 dark:text-orange-200',
+          checkIcon: 'text-orange-600 dark:text-orange-400',
+          badgeBg: 'bg-orange-100 dark:bg-orange-900/60 text-orange-800 dark:text-orange-200',
+          hoverBg: 'hover:bg-orange-50/60 dark:hover:bg-orange-950/30',
         };
       case 'rose':
         return {
-          label: 'text-rose-700',
-          icon: 'text-rose-600',
-          border: 'border-rose-200',
+          label: 'text-rose-700 dark:text-rose-300',
+          icon: 'text-rose-600 dark:text-rose-400',
+          border: 'border-rose-200 dark:border-rose-800',
           focusRing: 'focus:ring-rose-500 focus:border-rose-500',
-          activeBg: 'bg-rose-50 text-rose-900',
-          checkIcon: 'text-rose-600',
-          badgeBg: 'bg-rose-100 text-rose-800',
-          hoverBg: 'hover:bg-rose-50/60',
+          activeBg: 'bg-rose-50 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200',
+          checkIcon: 'text-rose-600 dark:text-rose-400',
+          badgeBg: 'bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-200',
+          hoverBg: 'hover:bg-rose-50/60 dark:hover:bg-rose-950/30',
         };
       case 'indigo':
         return {
-          label: 'text-indigo-800',
-          icon: 'text-indigo-600',
-          border: 'border-indigo-200',
+          label: 'text-indigo-800 dark:text-indigo-200',
+          icon: 'text-indigo-600 dark:text-indigo-400',
+          border: 'border-indigo-200 dark:border-indigo-800',
           focusRing: 'focus:ring-indigo-500 focus:border-indigo-500',
-          activeBg: 'bg-indigo-50 text-indigo-900',
-          checkIcon: 'text-indigo-600',
-          badgeBg: 'bg-indigo-100 text-indigo-800',
-          hoverBg: 'hover:bg-indigo-50/60',
+          activeBg: 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200',
+          checkIcon: 'text-indigo-600 dark:text-indigo-400',
+          badgeBg: 'bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200',
+          hoverBg: 'hover:bg-indigo-50/60 dark:hover:bg-indigo-950/30',
         };
       case 'blue':
       default:
         return {
-          label: 'text-teal-700',
-          icon: 'text-teal-600',
-          border: 'border-teal-200',
+          label: 'text-teal-700 dark:text-teal-300',
+          icon: 'text-teal-600 dark:text-teal-400',
+          border: 'border-teal-200 dark:border-teal-800',
           focusRing: 'focus:ring-teal-500 focus:border-teal-500',
-          activeBg: 'bg-teal-50 text-teal-900',
-          checkIcon: 'text-teal-600',
-          badgeBg: 'bg-teal-100 text-teal-800',
-          hoverBg: 'hover:bg-teal-50/60',
+          activeBg: 'bg-teal-50 dark:bg-teal-950/60 text-teal-900 dark:text-teal-200',
+          checkIcon: 'text-teal-600 dark:text-teal-400',
+          badgeBg: 'bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-200',
+          hoverBg: 'hover:bg-teal-50/60 dark:hover:bg-teal-950/30',
         };
     }
   }, [colorScheme]);
@@ -190,13 +190,13 @@ export function SearchableSelect({
             setIsOpen(!isOpen);
           }
         }}
-        className={`w-full flex items-center justify-between px-3 py-1.5 text-xs bg-white border ${theme.border} rounded-lg shadow-2xs transition cursor-pointer select-none ${
-          disabled ? 'opacity-50 cursor-not-allowed bg-slate-50' : 'hover:border-slate-300'
+        className={`w-full flex items-center justify-between px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border ${theme.border} rounded-lg shadow-2xs transition cursor-pointer select-none ${
+          disabled ? 'opacity-50 cursor-not-allowed bg-slate-50 dark:bg-slate-800' : 'hover:border-slate-300 dark:hover:border-slate-600'
         } ${isOpen ? `ring-2 ${theme.focusRing}` : ''}`}
       >
         <div className="flex items-center gap-2 truncate">
           <Building2 className={`w-3.5 h-3.5 shrink-0 ${theme.icon}`} />
-          <span className={`truncate font-medium ${isAllValue(value) ? 'text-slate-600' : 'text-slate-900 font-semibold'}`}>
+          <span className={`truncate font-medium ${isAllValue(value) ? 'text-slate-600 dark:text-slate-300' : 'text-slate-900 dark:text-slate-100 font-semibold'}`}>
             {displayLabel}
           </span>
         </div>
@@ -207,7 +207,7 @@ export function SearchableSelect({
               type="button"
               onClick={handleClear}
               title={t('common.clearFilter', '絞り込みを解除')}
-              className="p-0.5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition"
+              className="p-0.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -229,10 +229,10 @@ export function SearchableSelect({
             }}
           />
           <div
-            className={`absolute left-0 right-0 z-40 mt-1 bg-white border ${theme.border} rounded-xl shadow-lg overflow-hidden`}
+            className={`absolute left-0 right-0 z-40 mt-1 bg-white dark:bg-slate-900 border ${theme.border} rounded-xl shadow-lg overflow-hidden`}
           >
           {/* 検索入力フィールド */}
-          <div className="p-2 border-b border-slate-100 bg-slate-50/70">
+          <div className="p-2 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -242,7 +242,7 @@ export function SearchableSelect({
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={effectivePlaceholder}
-                className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-md text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-md text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>
@@ -262,7 +262,7 @@ export function SearchableSelect({
                     type="button"
                     onClick={() => handleSelect(opt)}
                     className={`w-full flex items-center justify-between px-2.5 py-1.5 text-xs rounded-lg transition text-left cursor-pointer ${theme.hoverBg} ${
-                      isSelected ? theme.activeBg : 'text-slate-700'
+                      isSelected ? theme.activeBg : 'text-slate-700 dark:text-slate-200'
                     }`}
                   >
                     <span className={`truncate ${isSelected ? 'font-bold' : 'font-medium'}`}>

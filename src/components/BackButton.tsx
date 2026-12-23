@@ -33,10 +33,10 @@ export default function BackButton({
     <button
       type="button"
       onClick={handleBack}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-100 transition-all duration-200 border border-slate-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 active:scale-95 ${className}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 border border-slate-200 dark:border-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 active:scale-95 ${className}`}
       title={displayLabel}
     >
-      <ArrowLeft className="w-4 h-4 text-slate-500" />
+      <ArrowLeft className="w-4 h-4 text-slate-500 dark:text-slate-400" />
       <span>{displayLabel}</span>
     </button>
   );

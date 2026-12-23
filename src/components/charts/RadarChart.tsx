@@ -4,6 +4,7 @@ import { Camera, Check, Loader2, ZoomIn, ZoomOut, RotateCcw, Maximize2, X } from
 import { RadarIndicator } from '@/lib/vectorUtils';
 import { useLanguage } from '@/context/LanguageContext';
 import { exportRadarChartToPng } from '@/lib/chartExportUtils';
+import { useChartTheme } from '@/lib/chartTheme';
 
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
 
@@ -37,6 +38,7 @@ export default function RadarChart({
   exportFilename,
 }: RadarChartProps) {
   const { t } = useLanguage();
+  const theme = useChartTheme();
   const [isExporting, setIsExporting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [zoom, setZoom] = useState<number>(1.0);
@@ -98,23 +100,23 @@ export default function RadarChart({
       title: undefined, // タイトルは外側のHTMLヘッダーで美しくレンダリング (画像保存時はchartExportUtilsが専用レイアウトで出力)
       tooltip: {
         trigger: 'item',
-        backgroundColor: 'rgba(255, 255, 255, 0.96)',
-        borderColor: '#e2e8f0',
+        backgroundColor: theme.tooltipBackground,
+        borderColor: theme.tooltipBorder,
         borderWidth: 1,
-        textStyle: { color: '#1e293b' },
+        textStyle: { color: theme.textStrong },
         extraCssText: 'box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-radius: 8px; max-width: 320px;',
         formatter: (params: { value?: number[]; name?: string }) => {
           const values: number[] = params.value || [];
           const name: string = params.name || '';
-          let rows = `<div style="font-weight: 700; color: #0f172a; margin-bottom: 6px; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px;">${name}</div>`;
+          let rows = `<div style="font-weight: 700; color: ${theme.textTitle}; margin-bottom: 6px; border-bottom: 1px solid ${theme.gridLine}; padding-bottom: 4px;">${name}</div>`;
           rows += `<div style="max-height: 240px; overflow-y: auto; font-size: 11px; line-height: 1.5;">`;
           indicators.forEach((ind, idx) => {
             const val = values[idx] !== undefined ? `${values[idx].toFixed(2)}%` : '-';
             const cleanName = ind.name.replace(/\n/g, ' ');
             rows += `
               <div style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2px;">
-                <span style="color: #64748b;">${cleanName}:</span>
-                <span style="font-weight: 600; color: #1e293b;">${val}</span>
+                <span style="color: ${theme.textMuted};">${cleanName}:</span>
+                <span style="font-weight: 600; color: ${theme.textStrong};">${val}</span>
               </div>
             `;
           });
@@ -128,12 +130,12 @@ export default function RadarChart({
             orient: isMultiSeries ? 'vertical' : 'horizontal',
             bottom: 4,
             left: 'center',
-            textStyle: { color: '#475569', fontSize: 11 },
+            textStyle: { color: theme.textLabel, fontSize: 11 },
             itemGap: isMultiSeries ? 5 : 14,
             itemWidth: 12,
             itemHeight: 6,
             pageIconSize: 10,
-            pageTextStyle: { fontSize: 10, color: '#64748b' },
+            pageTextStyle: { fontSize: 10, color: theme.textMuted },
           }
         : undefined,
       radar: {
@@ -148,7 +150,7 @@ export default function RadarChart({
         splitNumber: 4,
         shape: 'polygon',
         axisName: {
-          color: '#475569',
+          color: theme.textLabel,
           fontSize: 10,
           fontWeight: 500,
           lineHeight: 13,
@@ -156,17 +158,17 @@ export default function RadarChart({
         },
         splitArea: {
           areaStyle: {
-            color: ['rgba(248, 250, 252, 0.8)', 'rgba(241, 245, 249, 0.4)'],
+            color: theme.radarSplitArea,
           },
         },
         axisLine: {
           lineStyle: {
-            color: '#cbd5e1',
+            color: theme.axisLine,
           },
         },
         splitLine: {
           lineStyle: {
-            color: '#e2e8f0',
+            color: theme.radarSplitLine,
           },
         },
       },
@@ -197,46 +199,46 @@ export default function RadarChart({
         },
       ],
     };
-  }, [zoomedIndicators, indicators, seriesData, title, showLegend, t]);
+  }, [zoomedIndicators, indicators, seriesData, title, showLegend, t, theme]);
 
   return (
     <div className="w-full h-full min-h-[380px] relative group/radarchart flex flex-col">
       {/* カードヘッダー (タイトル & ツールバー) */}
       {(title || exportable) && (
-        <div className="flex items-center justify-between pb-2 mb-1 px-1 border-b border-slate-100 shrink-0">
+        <div className="flex items-center justify-between pb-2 mb-1 px-1 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <div className="min-w-0 pr-2">
             {title && (
-              <h4 className="text-xs sm:text-sm font-bold text-slate-800 truncate" title={title}>
+              <h4 className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate" title={title}>
                 {title}
               </h4>
             )}
             {subTitle && (
-              <p className="text-3xs text-slate-500 truncate">{subTitle}</p>
+              <p className="text-3xs text-slate-500 dark:text-slate-400 truncate">{subTitle}</p>
             )}
           </div>
 
           {/* 操作ツールバー (ズーム & 画像保存 & 全画面) */}
           <div className="flex items-center gap-1.5 shrink-0">
             {/* ズームコントロールグループ */}
-            <div className="flex items-center bg-white border border-slate-200/90 rounded-md shadow-2xs overflow-hidden">
+            <div className="flex items-center bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 rounded-md shadow-2xs overflow-hidden">
               <button
                 type="button"
                 onClick={handleZoomOut}
                 disabled={zoom <= 0.6}
-                className="p-1 hover:bg-slate-100 text-slate-600 hover:text-slate-900 disabled:opacity-40 disabled:hover:bg-transparent transition cursor-pointer"
+                className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 disabled:opacity-40 disabled:hover:bg-transparent transition cursor-pointer"
                 title={t('analytics.radar.zoomOut', '縮小')}
                 aria-label={t('analytics.radar.zoomOut', '縮小')}
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
-              <span className="text-3xs font-bold text-slate-600 px-1.5 select-none min-w-[34px] text-center">
+              <span className="text-3xs font-bold text-slate-600 dark:text-slate-300 px-1.5 select-none min-w-[34px] text-center">
                 {Math.round(zoom * 100)}%
               </span>
               <button
                 type="button"
                 onClick={handleZoomIn}
                 disabled={zoom >= 2.5}
-                className="p-1 hover:bg-slate-100 text-slate-600 hover:text-slate-900 disabled:opacity-40 disabled:hover:bg-transparent transition cursor-pointer"
+                className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 disabled:opacity-40 disabled:hover:bg-transparent transition cursor-pointer"
                 title={t('analytics.radar.zoomIn', '拡大')}
                 aria-label={t('analytics.radar.zoomIn', '拡大')}
               >
@@ -246,7 +248,7 @@ export default function RadarChart({
                 <button
                   type="button"
                   onClick={handleZoomReset}
-                  className="p-1 border-l border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition cursor-pointer"
+                  className="p-1 border-l border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 transition cursor-pointer"
                   title={t('analytics.radar.zoomReset', 'リセット')}
                   aria-label={t('analytics.radar.zoomReset', 'リセット')}
                 >
@@ -259,7 +261,7 @@ export default function RadarChart({
             <button
               type="button"
               onClick={() => setIsFullscreen(true)}
-              className="p-1 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border border-slate-200/90 rounded-md shadow-2xs transition cursor-pointer"
+              className="p-1 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 border border-slate-200/90 dark:border-slate-700 rounded-md shadow-2xs transition cursor-pointer"
               title={t('analytics.radar.fullscreen', '全画面で拡大表示')}
               aria-label={t('analytics.radar.fullscreen', '全画面で拡大表示')}
             >
@@ -274,18 +276,18 @@ export default function RadarChart({
                 disabled={isExporting}
                 className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md shadow-2xs border transition-all duration-200 cursor-pointer ${
                   isSuccess
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                    : 'bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 border-slate-200'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
+                    : 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 border-slate-200 dark:border-slate-700'
                 }`}
                 title={t('charts.export.tooltipSingle', 'このチャートを画像として保存')}
                 aria-label={t('charts.export.btnSaveSingle', '画像保存')}
               >
                 {isExporting ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600 dark:text-blue-400" />
                 ) : isSuccess ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 ) : (
-                  <Camera className="w-3.5 h-3.5 text-slate-500 hover:text-blue-600 transition-colors" />
+                  <Camera className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" />
                 )}
                 <span className="hidden sm:inline text-2xs">
                   {isExporting
@@ -318,38 +320,38 @@ export default function RadarChart({
           onClick={() => setIsFullscreen(false)}
         >
           <div
-            className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-5xl h-[88vh] flex flex-col relative border border-slate-200"
+            className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl p-6 w-full max-w-5xl h-[88vh] flex flex-col relative border border-slate-200 dark:border-slate-700"
             onClick={(e) => e.stopPropagation()}
           >
             {/* モーダルヘッダー */}
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div>
-                <h3 className="text-lg font-bold text-slate-800">
+                <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">
                   {title || t('charts.radar.defaultSeriesName', 'レーダーチャート分析')}
                 </h3>
-                {subTitle && <p className="text-xs text-slate-500 mt-0.5">{subTitle}</p>}
+                {subTitle && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subTitle}</p>}
               </div>
 
               <div className="flex items-center gap-3">
                 {/* モーダル内ズームコントロール */}
-                <div className="flex items-center bg-slate-50 border border-slate-200 rounded-lg overflow-hidden">
+                <div className="flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
                   <button
                     type="button"
                     onClick={handleZoomOut}
                     disabled={zoom <= 0.6}
-                    className="p-1.5 hover:bg-slate-200 text-slate-700 disabled:opacity-40 transition cursor-pointer"
+                    className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-40 transition cursor-pointer"
                     title={t('analytics.radar.zoomOut', '縮小')}
                   >
                     <ZoomOut className="w-4 h-4" />
                   </button>
-                  <span className="text-xs font-bold text-slate-700 px-2 min-w-[42px] text-center select-none">
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200 px-2 min-w-[42px] text-center select-none">
                     {Math.round(zoom * 100)}%
                   </span>
                   <button
                     type="button"
                     onClick={handleZoomIn}
                     disabled={zoom >= 2.5}
-                    className="p-1.5 hover:bg-slate-200 text-slate-700 disabled:opacity-40 transition cursor-pointer"
+                    className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-40 transition cursor-pointer"
                     title={t('analytics.radar.zoomIn', '拡大')}
                   >
                     <ZoomIn className="w-4 h-4" />
@@ -358,7 +360,7 @@ export default function RadarChart({
                     <button
                       type="button"
                       onClick={handleZoomReset}
-                      className="p-1.5 border-l border-slate-200 hover:bg-slate-200 text-slate-600 transition cursor-pointer"
+                      className="p-1.5 border-l border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer"
                       title={t('analytics.radar.zoomReset', 'リセット')}
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
@@ -370,7 +372,7 @@ export default function RadarChart({
                 <button
                   type="button"
                   onClick={() => setIsFullscreen(false)}
-                  className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition cursor-pointer"
+                  className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition cursor-pointer"
                   title={t('analytics.radar.closeFullscreen', '閉じる')}
                   aria-label={t('analytics.radar.closeFullscreen', '閉じる')}
                 >
