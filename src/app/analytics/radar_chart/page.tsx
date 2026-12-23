@@ -770,7 +770,7 @@ function RadarChartContent() {
       </div>
 
       {/* レーダーチャート描画エリア */}
-      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex-1 min-h-[550px] flex flex-col">
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm grow shrink-0 basis-auto min-h-[550px] flex flex-col">
         {isLoading ? (
           <div className="flex-1 flex items-center justify-center text-slate-400">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mr-2" />

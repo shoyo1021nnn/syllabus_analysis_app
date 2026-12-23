@@ -20,8 +20,6 @@ interface ChartTheme {
   textLabel: string;
   /** 目盛り・補足 */
   textMuted: string;
-  /** 棒グラフの軸名。undefined のときは ECharts の既定色 */
-  axisName: string | undefined;
   axisLine: string;
   radarSplitLine: string;
   radarSplitArea: [string, string];
@@ -36,7 +34,6 @@ const LIGHT_CHART_THEME: ChartTheme = {
   textCategory: "#334155",
   textLabel: "#475569",
   textMuted: "#64748b",
-  axisName: undefined,
   axisLine: "#cbd5e1",
   radarSplitLine: "#e2e8f0",
   radarSplitArea: ["rgba(248, 250, 252, 0.8)", "rgba(241, 245, 249, 0.4)"],
@@ -51,7 +48,6 @@ const DARK_CHART_THEME: ChartTheme = {
   textCategory: "#e2e8f0",
   textLabel: "#cbd5e1",
   textMuted: "#94a3b8",
-  axisName: "#cbd5e1",
   axisLine: "#475569",
   radarSplitLine: "#334155",
   radarSplitArea: ["rgba(30, 41, 59, 0.8)", "rgba(30, 41, 59, 0.4)"],

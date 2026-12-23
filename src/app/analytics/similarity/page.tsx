@@ -635,7 +635,7 @@ function SimilarityPageContent() {
       </div>
 
       {/* Top 10 類似度横棒グラフ */}
-      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col min-h-[460px]">
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col shrink-0 min-h-[460px]">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
             <BarChart2 className="w-5 h-5 text-teal-600 dark:text-teal-400" />
