@@ -102,7 +102,7 @@ export default function ActionCards({ actions }: ActionCardsProps) {
                     : 'bg-slate-100 dark:bg-slate-800 group-hover:bg-teal-100 dark:group-hover:bg-teal-900/60'
                 }`}>
                   {isCurrentActive ? (
-                    <Check className="w-4 h-4 text-white animate-in zoom-in-75 duration-150" />
+                    <Check className="w-4 h-4 text-white" />
                   ) : (
                     getActionIcon(action.icon)
                   )}
@@ -114,7 +114,7 @@ export default function ActionCards({ actions }: ActionCardsProps) {
                       {action.title || action.label}
                     </span>
                     {action.badge && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
                         {action.badge}
                       </span>
                     )}

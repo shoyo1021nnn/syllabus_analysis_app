@@ -503,28 +503,28 @@ function BestPairContent() {
   }, [targetRecord, partnerRecord, rankingResults, currentPairItem, scoreMetric, metricName, resolvedCombine, setAnalyticsContext, language, t]);
 
   return (
-    <div className="w-full h-full flex flex-col p-6 space-y-5 overflow-y-auto bg-slate-50">
+    <div className="w-full h-full flex flex-col p-6 space-y-5 overflow-y-auto bg-slate-50 dark:bg-slate-950">
       <div className="flex items-center">
         <BackButton label={t('common.backToMacro', '学習支援メニューに戻る')} fallbackHref="/macro" />
       </div>
 
       {/* ヘッダーカード */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 bg-orange-50 text-orange-600 rounded-lg">
+          <div className="p-2.5 bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 rounded-lg">
             <Sparkles className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <h1 className="text-2xl font-bold text-slate-800 tracking-tight">
+              <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                 {t('macro.bestPair.title', 'ベスト・ペア検索')}
               </h1>
-              <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-700 border border-orange-200">
+              <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800">
                 <CheckCircle2 className="w-3.5 h-3.5 text-orange-500" />
                 <span>{t('macro.bestPair.badge', '1対1 最大相乗効果')}</span>
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
               {t('macro.bestPair.subtitle', '基準組織に相手を1つ加えたとき、汎用スキルの不足を最も埋める（カバー率）、または理想ベクトルに最も近づく（バランス度）相手を探索')}
             </p>
           </div>
@@ -537,12 +537,12 @@ function BestPairContent() {
       )}
 
       {/* コントロールパネル */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4">
         {/* 基準対象選択 */}
-        <div className="p-4 rounded-lg bg-orange-50/50 border border-orange-200 space-y-3">
+        <div className="p-4 rounded-lg bg-orange-50/50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800 space-y-3">
           {/* 大学フィルター (学部・学科レベル時) */}
           {level !== 'university' && universityNames.length > 0 && (
-            <div className="pb-2 border-b border-orange-200/60">
+            <div className="pb-2 border-b border-orange-200/60 dark:border-orange-800">
               <SearchableSelect
                 label={t('macro.bestPair.filterUniv', '大学で絞り込み:')}
                 {...univSelectProps(universityNames, selectedUnivFilter, allUnivLabel, handleUnivFilterChange)}
@@ -554,13 +554,13 @@ function BestPairContent() {
 
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-              <span className="text-xs font-bold text-orange-900 flex items-center gap-1.5">
-                <GraduationCap className="w-4 h-4 text-orange-600" />
+              <span className="text-xs font-bold text-orange-900 dark:text-orange-200 flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 text-orange-600 dark:text-orange-400" />
                 {t('macro.bestPair.selectBaseOrg', '基準組織を選択:')}
               </span>
               {targetRecord && (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-orange-700 font-medium">
+                  <span className="text-xs text-orange-700 dark:text-orange-300 font-medium">
                     {targetRecord.subject_count} {t('common.subjectCount', '科目')}
                   </span>
                   <AcademicUnitInfoButton
@@ -584,7 +584,7 @@ function BestPairContent() {
               value={targetId}
               onChange={(e) => setTargetId(e.target.value)}
               disabled={isLoading || filteredDataList.length === 0}
-              className="w-full px-3.5 py-2 text-sm bg-white border border-orange-200 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none shadow-xs"
+              className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-orange-200 dark:border-orange-800 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none shadow-xs"
             >
               {filteredDataList.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -599,13 +599,13 @@ function BestPairContent() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
           {/* 評価指標 */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
               <BarChart2 className="w-3.5 h-3.5 text-orange-500" /> {t('macro.metric.label', '評価指標:')}
             </label>
             <select
               value={scoreMetric}
               onChange={(e) => setScoreMetric(e.target.value as MacroScoreMetric)}
-              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
+              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
             >
               <option value="coverage">{t('macro.metric.optionCoverage', 'カバー率 (不足をどれだけ埋めたか)')}</option>
               <option value="balance">{t('macro.metric.optionBalance', 'バランス度 (理想ベクトルへの近さ)')}</option>
@@ -614,7 +614,7 @@ function BestPairContent() {
 
           {/* 結合方法（カバー率のときは最大値結合に固定） */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
               <Sliders className="w-3.5 h-3.5 text-orange-500" /> {t('macro.bestPair.combineMethod', '結合方法:')}
             </label>
             <select
@@ -622,7 +622,7 @@ function BestPairContent() {
               onChange={(e) => setCombineMethod(e.target.value as 'max' | 'mean')}
               disabled={scoreMetric === 'coverage'}
               title={scoreMetric === 'coverage' ? t('macro.metric.maxFixed', 'カバー率では最大値結合に固定') : undefined}
-              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <option value="max">{t('macro.bestPair.methodMax', '最大値結合 (各組織の強みを活かす)')}</option>
               <option value="mean">{t('macro.bestPair.methodMean', '平均値結合 (チーム全体の底上げ)')}</option>
@@ -631,13 +631,13 @@ function BestPairContent() {
 
           {/* 大学絞り込み */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-              <Filter className="w-3.5 h-3.5 text-slate-500" /> {t('macro.bestPair.filterUniv', '大学絞り込み:')}
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+              <Filter className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> {t('macro.bestPair.filterUniv', '大学絞り込み:')}
             </label>
             <select
               value={filterUniversity}
               onChange={(e) => setFilterUniversity(e.target.value as TargetFilter)}
-              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
+              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
             >
               <option value="all">{t('macro.bestPair.filterAll', 'すべての大学')}</option>
               <option value="diff">{t('macro.bestPair.filterDiff', '他大学のみ (同一大学除く)')}</option>
@@ -647,13 +647,13 @@ function BestPairContent() {
 
           {/* 階層レベル */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-              <Layers className="w-3.5 h-3.5 text-slate-500" /> {t('macro.bestPair.hierarchy', '階層レベル:')}
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+              <Layers className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> {t('macro.bestPair.hierarchy', '階層レベル:')}
             </label>
             <select
               value={level}
               onChange={(e) => handleLevelChange(e.target.value as HierarchyLevel)}
-              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
+              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
             >
               <option value="department">{t('common.departmentLevel', '学科レベル')}</option>
               <option value="faculty">{t('common.facultyLevel', '学部レベル')}</option>
@@ -662,7 +662,7 @@ function BestPairContent() {
           </div>
         </div>
 
-        <p className="text-2xs text-slate-500">
+        <p className="text-2xs text-slate-500 dark:text-slate-400">
           {t('macro.metric.targetGeneral', 'スコアの対象は汎用スキル12項目です（レーダーチャートは知識・汎用の両方を表示します）。')}
         </p>
       </div>
@@ -670,26 +670,26 @@ function BestPairContent() {
       {/* スコア向上サマリーカード */}
       {currentPairItem && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className={`p-4 rounded-xl border shadow-2xs ${scoreMetric === 'coverage' ? 'bg-orange-50/20 border-orange-200' : 'bg-white border-slate-200'}`}>
-            <span className={`text-xs font-bold ${scoreMetric === 'coverage' ? 'text-orange-700' : 'text-slate-500'}`}>{t('macro.metric.coverage', 'カバー率')}</span>
-            <div className={`text-xl font-bold mt-1 ${scoreMetric === 'coverage' ? 'text-orange-600' : 'text-slate-800'}`}>
+          <div className={`p-4 rounded-xl border shadow-2xs ${scoreMetric === 'coverage' ? 'bg-orange-50/20 dark:bg-orange-950/30 border-orange-200 dark:border-orange-800' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}`}>
+            <span className={`text-xs font-bold ${scoreMetric === 'coverage' ? 'text-orange-700 dark:text-orange-300' : 'text-slate-500 dark:text-slate-400'}`}>{t('macro.metric.coverage', 'カバー率')}</span>
+            <div className={`text-xl font-bold mt-1 ${scoreMetric === 'coverage' ? 'text-orange-600 dark:text-orange-400' : 'text-slate-800 dark:text-slate-100'}`}>
               {(currentPairItem.coverage * 100).toFixed(1)}%
             </div>
-            <span className="text-2xs text-slate-500 mt-0.5 block">{coverageDesc}</span>
+            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">{coverageDesc}</span>
             {scoreMetric === 'balance' && resolvedCombine === 'mean' && (
-              <span className="text-2xs text-slate-400 mt-0.5 block">{t('macro.metric.coverageAlwaysMax', 'カバー率は常に最大値結合で計算します')}</span>
+              <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">{t('macro.metric.coverageAlwaysMax', 'カバー率は常に最大値結合で計算します')}</span>
             )}
           </div>
 
-          <div className={`p-4 rounded-xl border shadow-2xs ${scoreMetric === 'balance' ? 'bg-orange-50/20 border-orange-200' : 'bg-white border-slate-200'}`}>
-            <span className={`text-xs font-bold flex items-center gap-1 ${scoreMetric === 'balance' ? 'text-orange-700' : 'text-slate-500'}`}>
+          <div className={`p-4 rounded-xl border shadow-2xs ${scoreMetric === 'balance' ? 'bg-orange-50/20 dark:bg-orange-950/30 border-orange-200 dark:border-orange-800' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}`}>
+            <span className={`text-xs font-bold flex items-center gap-1 ${scoreMetric === 'balance' ? 'text-orange-700 dark:text-orange-300' : 'text-slate-500 dark:text-slate-400'}`}>
               <TrendingUp className="w-3.5 h-3.5" /> {t('macro.metric.balance', 'バランス度')}
             </span>
-            <div className={`text-xl font-bold mt-1 ${scoreMetric === 'balance' ? 'text-orange-600' : 'text-slate-800'}`}>
+            <div className={`text-xl font-bold mt-1 ${scoreMetric === 'balance' ? 'text-orange-600 dark:text-orange-400' : 'text-slate-800 dark:text-slate-100'}`}>
               {(currentPairItem.balance * 100).toFixed(1)}%
             </div>
-            <span className="text-2xs text-slate-500 mt-0.5 block">{t('macro.metric.balanceDesc', '結合後の汎用スキルと理想ベクトル（均等）のコサイン類似度')}</span>
-            <span className="text-2xs text-slate-400 mt-0.5 block">
+            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">{t('macro.metric.balanceDesc', '結合後の汎用スキルと理想ベクトル（均等）のコサイン類似度')}</span>
+            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">
               {t('macro.bestPair.balanceChange', '基準の単独 {base}% から {diff}（{method}）')
                 .replace('{base}', (currentPairItem.baseline_balance * 100).toFixed(1))
                 .replace('{diff}', signedPt(currentPairItem.balance_improvement, 1))
@@ -697,29 +697,29 @@ function BestPairContent() {
             </span>
           </div>
 
-          <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-2xs">
-            <span className="text-xs text-slate-500 font-bold">{t('macro.metric.simA', '専門の近さ')}</span>
-            <div className="text-xl font-bold text-slate-800 mt-1">
+          <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">{t('macro.metric.simA', '専門の近さ')}</span>
+            <div className="text-xl font-bold text-slate-800 dark:text-slate-100 mt-1">
               {currentPairItem.sim_a.toFixed(3)}
             </div>
-            <span className="text-2xs text-slate-500 mt-0.5 block">{t('macro.metric.simADesc', '基準の知識スキルと、結合後（最大値）の知識スキルのコサイン類似度。順位には使いません')}</span>
+            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">{t('macro.metric.simADesc', '基準の知識スキルと、結合後（最大値）の知識スキルのコサイン類似度。順位には使いません')}</span>
           </div>
         </div>
       )}
 
       {/* レーダーチャート */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
           <div>
-            <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-              <RadarIcon className="w-5 h-5 text-orange-600" />
+            <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+              <RadarIcon className="w-5 h-5 text-orange-600 dark:text-orange-400" />
               {t('macro.bestPair.chartTitle', 'ベストペア結合 レーダーチャート比較')} ({metricName})
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {t('charts.radar.baseOrg', '基準')}: <span className="font-semibold text-teal-700">{formatLabel(targetRecord)}</span>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              {t('charts.radar.baseOrg', '基準')}: <span className="font-semibold text-teal-700 dark:text-teal-300">{formatLabel(targetRecord)}</span>
               {partnerRecord && (
                 <>
-                  {' '}× {t('macro.bestPair.partnerCandidate', 'パートナー')}: <span className="font-semibold text-orange-700">{formatLabel(partnerRecord)}</span>
+                  {' '}× {t('macro.bestPair.partnerCandidate', 'パートナー')}: <span className="font-semibold text-orange-700 dark:text-orange-300">{formatLabel(partnerRecord)}</span>
                 </>
               )}
             </p>
@@ -745,7 +745,7 @@ function BestPairContent() {
         {/* 2分割レーダーチャート (内部凡例は非表示にして大きく表示) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[440px]">
           {/* 知識関連スキル (左) */}
-          <div className="flex flex-col border border-slate-100 rounded-xl p-3 bg-slate-50/20 shadow-2xs">
+          <div className="flex flex-col border border-slate-100 dark:border-slate-800 rounded-xl p-3 bg-slate-50/20 dark:bg-slate-800/40 shadow-2xs">
             <RadarChart
               title={`${t('charts.radar.knowledgeTitle')} (${resolvedCombine === 'max' ? 'Max' : 'Mean'})`}
               indicators={knowledgeIndicators}
@@ -756,7 +756,7 @@ function BestPairContent() {
           </div>
 
           {/* 汎用スキル (右) */}
-          <div className="flex flex-col border border-slate-100 rounded-xl p-3 bg-slate-50/20 shadow-2xs">
+          <div className="flex flex-col border border-slate-100 dark:border-slate-800 rounded-xl p-3 bg-slate-50/20 dark:bg-slate-800/40 shadow-2xs">
             <RadarChart
               title={`${t('charts.radar.generalTitle')} (${resolvedCombine === 'max' ? 'Max' : 'Mean'})`}
               indicators={generalIndicators}
@@ -768,26 +768,26 @@ function BestPairContent() {
         </div>
 
         {/* 2つのレーダーチャート共通の凡例（中央に1つだけ大きめに表示） */}
-        <div className="pt-2 border-t border-slate-100">
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
           <RadarLegend items={legendItems} />
         </div>
 
-        <div className="text-2xs text-slate-400 bg-slate-50/80 px-3 py-2 rounded-lg border border-slate-100 flex items-center justify-between">
+        <div className="text-2xs text-slate-500 dark:text-slate-400 bg-slate-50/80 dark:bg-slate-800/40 px-3 py-2 rounded-lg border border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <span>💡 {scoreMetric === 'coverage'
             ? t('macro.bestPair.combinedLineHintCoverage', '緑の線は、カバー率の計算と同じく最大値結合のまま（正規化し直さない値）です。')
             : t('macro.bestPair.combinedLineHint', '結合方法「{method}」による合成結果（正規化し直した値）が緑の線で表示されます。').replace('{method}', combineName)}</span>
-          <span>{t('macro.bestPair.combineMethod', '結合方式:')} <strong className="text-slate-600 font-semibold">{resolvedCombine === 'max' ? 'Max' : 'Mean'}</strong></span>
+          <span>{t('macro.bestPair.combineMethod', '結合方式:')} <strong className="text-slate-600 dark:text-slate-300 font-semibold">{resolvedCombine === 'max' ? 'Max' : 'Mean'}</strong></span>
         </div>
       </div>
 
       {/* ランキングテーブル */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-3">
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-bold text-slate-800">
+            <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
               {t('macro.bestPair.pairRankingTitle', 'ベスト・ペア候補 ランキング (Top 20)')} - {metricName}
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               {t('macro.bestPair.rankingDesc', '行をクリックすると、上部のレーダーチャートに対比表示されます')}
             </p>
           </div>
@@ -799,7 +799,7 @@ function BestPairContent() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 text-xs font-semibold">
+              <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 text-xs font-semibold">
                 <th className="py-2.5 px-3 w-14 text-center">{t('macro.bestPair.tableRank', '順位')}</th>
                 <th className="py-2.5 px-3">{t('macro.bestPair.tableOrg', '大学・学部・学科名')}</th>
                 <th className="py-2.5 px-3 w-24 text-right">{t('macro.metric.coverage', 'カバー率')}</th>
@@ -809,7 +809,7 @@ function BestPairContent() {
                 <th className="py-2.5 px-3 w-24 text-center">{t('macro.bestPair.tableAction', 'アクション')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700 text-xs">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200 text-xs">
               {rankingResults.map((item) => {
                 const isSelected = item.id === selectedPartnerId;
                 return (
@@ -817,20 +817,20 @@ function BestPairContent() {
                     key={item.id}
                     onClick={() => setSelectedPartnerId(item.id)}
                     className={`cursor-pointer transition ${
-                      isSelected ? 'bg-orange-50/80 font-medium' : 'hover:bg-slate-50/80'
+                      isSelected ? 'bg-orange-50/80 dark:bg-orange-950/30 font-medium' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
                     }`}
                   >
                     <td className="py-2.5 px-3 text-center">
                       <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
-                        item.rank === 1 ? 'bg-amber-100 text-amber-800' :
-                        item.rank === 2 ? 'bg-slate-200 text-slate-700' :
-                        item.rank === 3 ? 'bg-amber-50 text-amber-700 border border-amber-200' :
-                        'text-slate-500'
+                        item.rank === 1 ? 'bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200' :
+                        item.rank === 2 ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' :
+                        item.rank === 3 ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800' :
+                        'text-slate-500 dark:text-slate-400'
                       }`}>
                         {item.rank}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 font-medium text-slate-800">
+                    <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-100">
                       <div className="flex items-center gap-1.5">
                         <span>{item.label}</span>
                         {(() => {
@@ -853,16 +853,16 @@ function BestPairContent() {
                         })()}
                       </div>
                     </td>
-                    <td className={`py-2.5 px-3 text-right ${scoreMetric === 'coverage' ? 'font-bold text-orange-700' : 'text-slate-600'}`}>
+                    <td className={`py-2.5 px-3 text-right ${scoreMetric === 'coverage' ? 'font-bold text-orange-700 dark:text-orange-300' : 'text-slate-600 dark:text-slate-300'}`}>
                       {(item.coverage * 100).toFixed(2)}%
                     </td>
-                    <td className={`py-2.5 px-3 text-right ${scoreMetric === 'balance' ? 'font-bold text-orange-700' : 'text-slate-600'}`}>
+                    <td className={`py-2.5 px-3 text-right ${scoreMetric === 'balance' ? 'font-bold text-orange-700 dark:text-orange-300' : 'text-slate-600 dark:text-slate-300'}`}>
                       {(item.balance * 100).toFixed(2)}%
                     </td>
-                    <td className={`py-2.5 px-3 text-right font-semibold ${item.balance_improvement >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    <td className={`py-2.5 px-3 text-right font-semibold ${item.balance_improvement >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                       {signedPt(item.balance_improvement, 2)}
                     </td>
-                    <td className="py-2.5 px-3 text-right text-slate-600">
+                    <td className="py-2.5 px-3 text-right text-slate-600 dark:text-slate-300">
                       {item.sim_a.toFixed(3)}
                     </td>
                     <td className="py-2.5 px-3 text-center">
@@ -875,7 +875,7 @@ function BestPairContent() {
                         className={`inline-flex items-center space-x-1 px-2 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
                           isSelected
                             ? 'bg-orange-600 text-white shadow-xs'
-                            : 'bg-orange-50 text-orange-700 hover:bg-orange-100 border border-orange-200'
+                            : 'bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-900/60 border border-orange-200 dark:border-orange-800'
                         }`}
                       >
                         <span>{isSelected ? t('macro.bestPair.showing', '表示中') : t('macro.bestPair.select', '選択')}</span>
@@ -895,7 +895,7 @@ function BestPairContent() {
 export default function BestPairPage() {
   return (
     <Suspense fallback={
-      <div className="w-full h-full flex items-center justify-center bg-slate-50">
+      <div className="w-full h-full flex items-center justify-center bg-slate-50 dark:bg-slate-800">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600" />
       </div>
     }>

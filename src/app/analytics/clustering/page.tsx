@@ -230,24 +230,24 @@ export default function ClusteringPage() {
   }, [activeRun, selectedPoint, points.length, setAnalyticsContext, language, t]);
 
   return (
-    <div className="w-full h-full flex flex-col p-6 space-y-5 overflow-y-auto bg-slate-50">
+    <div className="w-full h-full flex flex-col p-6 space-y-5 overflow-y-auto bg-slate-50 dark:bg-slate-950">
       {/* ナビゲーション戻るボタン */}
       <div className="flex items-center">
         <BackButton label={t('common.backToMenu', '分析メニューに戻る')} fallbackHref="/analytics" />
       </div>
 
       {/* ページタイトル & 概要 */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
         <div>
           <div className="flex items-center space-x-2">
-            <div className="p-2 bg-teal-50 text-teal-600 rounded-lg">
+            <div className="p-2 bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 rounded-lg">
               <Network className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-slate-800 tracking-tight">
+              <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                 {t('analytics.clustering.heading', 'K-means クラスタリング & PCAマップ')}
               </h1>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 {t('analytics.clustering.subtitle', 'K-meansとシルエットスコアは24次元スキルベクトル（知識12軸・汎用12軸をそれぞれL1正規化して連結）で計算し、主成分分析(PCA)は散布図の座標を作るためだけに使っています。共通科目・資格課程など学科でない単位と旧学科は対象に含めていません')}
               </p>
             </div>
@@ -261,18 +261,18 @@ export default function ClusteringPage() {
       )}
 
       {/* コントロールバー & 統計サマリー */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center space-x-3">
-            <span className="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-              <Layers className="w-4 h-4 text-slate-500" />
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+              <Layers className="w-4 h-4 text-slate-500 dark:text-slate-400" />
               {t('analytics.clustering.runLabel', 'クラスタリング結果選択:')}
             </span>
             <select
               value={selectedRunId}
               onChange={(e) => setSelectedRunId(e.target.value)}
               disabled={isLoadingRuns}
-              className="px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none transition shadow-sm"
+              className="px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none transition shadow-sm"
             >
               {runs.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -282,7 +282,7 @@ export default function ClusteringPage() {
             </select>
           </div>
 
-          <div className="text-xs text-slate-500 flex items-center gap-1">
+          <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
             <Compass className="w-3.5 h-3.5" />
             {t('analytics.clustering.guidance', 'マウスホイールでズーム、ドラッグで移動、ノードクリックで詳細表示')}
           </div>
@@ -291,34 +291,34 @@ export default function ClusteringPage() {
         {/* メトリクスカード群 */}
         {activeRun && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 rounded-lg bg-teal-50/50 border border-teal-100">
-              <div className="text-xs text-teal-700 font-medium">{t('analytics.clustering.clusterCount', 'クラスタ数 (k)')}</div>
-              <div className="text-2xl font-bold text-teal-900 mt-0.5">k = {activeRun.k}</div>
+            <div className="p-3.5 rounded-lg bg-teal-50/50 dark:bg-teal-950/30 border border-teal-100 dark:border-teal-800">
+              <div className="text-xs text-teal-700 dark:text-teal-300 font-medium">{t('analytics.clustering.clusterCount', 'クラスタ数 (k)')}</div>
+              <div className="text-2xl font-bold text-teal-900 dark:text-teal-200 mt-0.5">k = {activeRun.k}</div>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-orange-50/50 border border-orange-100">
-              <div className="text-xs text-orange-700 font-medium flex items-center gap-1">
+            <div className="p-3.5 rounded-lg bg-orange-50/50 dark:bg-orange-950/30 border border-orange-100 dark:border-orange-800">
+              <div className="text-xs text-orange-700 dark:text-orange-300 font-medium flex items-center gap-1">
                 <Award className="w-3.5 h-3.5" /> {t('analytics.clustering.silhouetteScore', 'シルエットスコア')}
               </div>
-              <div className="text-2xl font-bold text-orange-900 mt-0.5">
+              <div className="text-2xl font-bold text-orange-900 dark:text-orange-200 mt-0.5">
                 {activeRun.silhouette_score?.toFixed(4)}
               </div>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-teal-50/30 border border-teal-100">
-              <div className="text-xs text-teal-700 font-medium flex items-center gap-1">
+            <div className="p-3.5 rounded-lg bg-teal-50/30 dark:bg-teal-950/30 border border-teal-100 dark:border-teal-800">
+              <div className="text-xs text-teal-700 dark:text-teal-300 font-medium flex items-center gap-1">
                 <Activity className="w-3.5 h-3.5" /> {t('analytics.clustering.pc1Ratio', 'PC1 寄与率')}
               </div>
-              <div className="text-2xl font-bold text-teal-900 mt-0.5">
+              <div className="text-2xl font-bold text-teal-900 dark:text-teal-200 mt-0.5">
                 {activeRun.pc1_ratio ? `${(activeRun.pc1_ratio * 100).toFixed(1)}%` : '-'}
               </div>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-orange-50/30 border border-orange-100">
-              <div className="text-xs text-orange-700 font-medium flex items-center gap-1">
+            <div className="p-3.5 rounded-lg bg-orange-50/30 dark:bg-orange-950/30 border border-orange-100 dark:border-orange-800">
+              <div className="text-xs text-orange-700 dark:text-orange-300 font-medium flex items-center gap-1">
                 <Activity className="w-3.5 h-3.5" /> {t('analytics.clustering.pc2Ratio', 'PC2 寄与率')}
               </div>
-              <div className="text-2xl font-bold text-orange-900 mt-0.5">
+              <div className="text-2xl font-bold text-orange-900 dark:text-orange-200 mt-0.5">
                 {activeRun.pc2_ratio ? `${(activeRun.pc2_ratio * 100).toFixed(1)}%` : '-'}
               </div>
             </div>
@@ -327,7 +327,7 @@ export default function ClusteringPage() {
       </div>
 
       {/* 散布図チャートエリア */}
-      <div className="flex-1 min-h-[500px] bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+      <div className="flex-1 min-h-[500px] bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col">
         {isLoadingPoints ? (
           <div className="flex-1 flex items-center justify-center text-slate-400">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mr-2" />
@@ -346,16 +346,16 @@ export default function ClusteringPage() {
 
       {/* 選択ノード詳細カード */}
       {selectedPoint && (
-        <div className="p-4 bg-white rounded-xl border-2 border-teal-300 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border-2 border-teal-300 dark:border-teal-800 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center space-x-2">
-                <span className="px-2 py-0.5 rounded text-xs font-semibold bg-teal-100 text-teal-800">
+                <span className="px-2 py-0.5 rounded text-xs font-semibold bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-200">
                   Cluster {selectedPoint.cluster_id}
                 </span>
-                <span className="text-xs text-slate-500 font-medium">{selectedPoint.university_name}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{selectedPoint.university_name}</span>
               </div>
-              <h3 className="text-lg font-bold text-slate-800 mt-1">
+              <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 mt-1">
                 {selectedPoint.department_name}
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -369,16 +369,16 @@ export default function ClusteringPage() {
             <div className="flex items-center space-x-2 pt-2 sm:pt-0">
               <Link
                 href={`/analytics/radar_chart?dept=${encodeURIComponent(selectedPoint.department_name)}&univ=${encodeURIComponent(selectedPoint.university_name)}`}
-                className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition shadow-xs border border-slate-200"
+                className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition shadow-xs border border-slate-200 dark:border-slate-700"
               >
-                <Radar className="w-3.5 h-3.5 text-teal-600" />
+                <Radar className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                 <span>{t('analytics.clustering.compareInRadar', 'この学科をレーダーチャートで詳細比較')}</span>
               </Link>
               <Link
                 href={`/analytics/similarity?dept=${encodeURIComponent(selectedPoint.department_name)}&univ=${encodeURIComponent(selectedPoint.university_name)}`}
-                className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-50 text-teal-700 hover:bg-teal-100 transition shadow-xs border border-teal-200"
+                className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition shadow-xs border border-teal-200 dark:border-teal-800"
               >
-                <Users className="w-3.5 h-3.5 text-teal-600" />
+                <Users className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                 <span>{t('analytics.clustering.findSimilar', '類似学科を探す')}</span>
               </Link>
             </div>

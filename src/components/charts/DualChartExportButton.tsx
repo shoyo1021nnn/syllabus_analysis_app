@@ -73,18 +73,18 @@ export default function DualChartExportButton({
       disabled={isDisabled}
       className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg shadow-xs border transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${
         isSuccess
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-          : 'bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border-slate-200 hover:border-slate-300'
+          ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
+          : 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-slate-100 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
       } ${className}`}
       title={t('charts.export.tooltipDual', '両方のチャートを結合して高解像度PNGとして保存します')}
       aria-label={t('charts.export.btnSaveDual', '左右結合で保存 (PNG)')}
     >
       {isExporting ? (
-        <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
+        <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600 dark:text-blue-400" />
       ) : isSuccess ? (
-        <Check className="w-3.5 h-3.5 text-emerald-600" />
+        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
       ) : (
-        <Camera className="w-3.5 h-3.5 text-blue-600" />
+        <Camera className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
       )}
       <span>
         {isExporting

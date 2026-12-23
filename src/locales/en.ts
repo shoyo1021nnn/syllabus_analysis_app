@@ -761,9 +761,10 @@ export const en = {
         "Is there a recommended course sequence to supplement my skill gaps?",
       ],
       macro_hub: [
-        "What kind of optimization can I perform in Macro Support?",
-        "When should I use complementation, best pair, or team formation?",
-        "How is the ideal benchmark vector defined for organizations?",
+        "What are the differences and primary use cases of the 3 macro analysis methods?",
+        "How do educational interpretations differ between Max Pooling and Mean Pooling?",
+        "Which feature should an institution start with when exploring collaboration partners?",
+        "What is the complementation approach designed to close gaps with the ideal vector?",
       ],
       macro_complementation: [
         "How does the top-ranked partner organization complement the weak skill areas of the base organization?",

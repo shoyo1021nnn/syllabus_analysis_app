@@ -96,13 +96,13 @@ export default function AcademicUnitInfoModal() {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10">
       {/* 背景オーバーレイ */}
       <div 
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
         onClick={closeUnitInfo}
       />
 
       {/* モーダル本体 */}
       <div 
-        className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh] overflow-hidden z-10 animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh] overflow-hidden z-10"
         role="dialog"
         aria-modal="true"
       >
@@ -225,7 +225,7 @@ export default function AcademicUnitInfoModal() {
                   <Layers className="w-4 h-4 text-orange-500" />
                   {t('modal.unitInfo.siblingTreeTitle').replace('{{faculty}}', facultyName).replace('{{count}}', String(siblingDepartments.length))}
                 </h3>
-                <span className="text-2xs text-slate-400">
+                <span className="text-2xs text-slate-500 dark:text-slate-400">
                   {t('modal.unitInfo.clickToSwitch')}
                 </span>
               </div>
@@ -272,7 +272,7 @@ export default function AcademicUnitInfoModal() {
                             ? 'bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200 font-semibold' 
                             : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
                         }`}>
-                          {s.subjectCount}{t('modal.unitInfo.coursesUnit')}
+                          {s.subjectCount} {t('modal.unitInfo.coursesUnit')}
                         </span>
                       </button>
                     );

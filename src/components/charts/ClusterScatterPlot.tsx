@@ -262,7 +262,8 @@ export default function ClusterScatterPlot({
   }, [onSelectPoint]);
 
   return (
-    <div className="w-full h-full min-h-[420px] relative group/scatterplot">
+    // クラスタの 20 色は白い背景で見分けられるように選んでいるため、OS がダーク設定でも白い背景のまま表示する
+    <div className="w-full h-full min-h-[420px] relative group/scatterplot dark:bg-white dark:rounded-lg">
       {points.length > 0 && (
         <div className="absolute top-2 right-2 z-10">
           <button

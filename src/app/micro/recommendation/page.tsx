@@ -316,22 +316,22 @@ export default function MicroRecommendationPage() {
             </h2>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-2xs text-slate-400">{t('micro.recommendation.targetLabel')}</span>
+            <span className="text-2xs text-slate-500 dark:text-slate-400">{t('micro.recommendation.targetLabel')}</span>
             <button
               onClick={() => setTargetCategory('all')}
-              className={`px-2.5 py-1 rounded text-2xs font-semibold transition ${targetCategory === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600'}`}
+              className={`px-2.5 py-1 rounded text-2xs font-semibold transition ${targetCategory === 'all' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
             >
               {t('micro.recommendation.categoryAll')}
             </button>
             <button
               onClick={() => setTargetCategory('knowledge')}
-              className={`px-2.5 py-1 rounded text-2xs font-semibold transition ${targetCategory === 'knowledge' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600'}`}
+              className={`px-2.5 py-1 rounded text-2xs font-semibold transition ${targetCategory === 'knowledge' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
             >
               {t('micro.recommendation.categoryKnowledge')}
             </button>
             <button
               onClick={() => setTargetCategory('general')}
-              className={`px-2.5 py-1 rounded text-2xs font-semibold transition ${targetCategory === 'general' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600'}`}
+              className={`px-2.5 py-1 rounded text-2xs font-semibold transition ${targetCategory === 'general' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
             >
               {t('micro.recommendation.categoryGeneral')}
             </button>
@@ -419,7 +419,7 @@ export default function MicroRecommendationPage() {
               </div>
             </div>
 
-            <div className="text-2xs text-slate-400">
+            <div className="text-2xs text-slate-500 dark:text-slate-400">
               {isLoadingCourses
                 ? t('micro.recommendation.calculating')
                 : t('micro.recommendation.displayCount').replace('{{count}}', String(recommendations.length))}
@@ -481,7 +481,7 @@ export default function MicroRecommendationPage() {
                           <span className="text-2xs font-bold text-slate-500 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
                             {item.course.faculty_name}
                           </span>
-                          <span className="text-2xs text-slate-400">
+                          <span className="text-2xs text-slate-500 dark:text-slate-400">
                             {item.course.credits ?? 2}{t('micro.recommendation.credits')}
                           </span>
                         </div>
@@ -513,7 +513,7 @@ export default function MicroRecommendationPage() {
 
                       {/* 適合度スコアバッジ */}
                       <div className="text-right shrink-0">
-                        <div className="text-2xs font-semibold text-slate-400">{t('micro.recommendation.gapFillScore')}</div>
+                        <div className="text-2xs font-semibold text-slate-500 dark:text-slate-400">{t('micro.recommendation.gapFillScore')}</div>
                         <div className="text-lg font-black text-blue-600 dark:text-blue-400">
                           {item.matchScore}%
                         </div>
@@ -522,7 +522,7 @@ export default function MicroRecommendationPage() {
 
                     {/* この科目で伸びる主要スキル */}
                     <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800">
-                      <span className="text-2xs text-slate-400 font-medium">{t('micro.recommendation.targetedGains')}</span>
+                      <span className="text-2xs text-slate-500 dark:text-slate-400 font-medium">{t('micro.recommendation.targetedGains')}</span>
                       {item.targetedSkills.map((ts) => (
                         <span
                           key={ts.code}
@@ -599,7 +599,7 @@ export default function MicroRecommendationPage() {
                   </span>
                   <button
                     onClick={() => setSimulatedCourse(null)}
-                    className="text-2xs text-slate-400 hover:text-slate-600"
+                    className="text-2xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                   >
                     {t('micro.recommendation.cancelSimulation')}
                   </button>

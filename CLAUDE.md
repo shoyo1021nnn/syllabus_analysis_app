@@ -79,7 +79,7 @@ src/
                     courseCandidates.ts（推薦候補の全件取得）, chatGuard.ts（/api/chat の検証・レート制限）, dbError.ts,
                     univFilter.ts（大学フィルター）, enrolledCoursesStore.ts（履修リストの共通ストア）,
                     recordFields.ts（階層混在レコードの列アクセス）, postgrestFilter.ts（.or() のエスケープ）,
-                    excludedUnits.ts（学部の単位で除く科目群）
+                    excludedUnits.ts（学部の単位で除く科目群）, chartTheme.ts（グラフの文字・罫線の色。OS のダーク設定で切り替える）
   lib/__tests__/    vectorUtils.ts の自動テスト（機能ごとに分割。共通の架空データは helpers.ts）
   locales/          ja.ts, en.ts
   types/            database.ts（DB 型）, actions.ts（AI アクション型）
@@ -131,7 +131,7 @@ docs/               nginx-rate-limit.md（学内 VM の Nginx limit_req 設定�
 
 ## デプロイ
 
-- Vercel と、学内 VM（Ubuntu 24.04、Node.js 22、PM2、Nginx）の両方で動かしている。VM の更新手順は「GitHub に push → VM 上の `deploy.sh`（git pull → npm ci → build → pm2 restart）」。
+- Vercel と、学内 VM（Ubuntu 24.04、Node.js 22、PM2、Nginx）の両方で動かしている。VM の更新手順は「GitHub に push → VM 上の `deploy.sh`（git pull → npm ci → Turbopack のキャッシュを削除 → build → pm2 restart）」。
 - VM の Nginx では、PDF アップロードのための `client_max_body_size 20M` と、AI ストリーミングのための `proxy_buffering off` が必須。これらを前提とする変更（アップロードサイズ、ストリーミング形式）には注意する。
 
 ## コミット

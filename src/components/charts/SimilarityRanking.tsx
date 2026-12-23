@@ -4,6 +4,7 @@ import React, { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { MetricType, SimilarityScoreItem } from '@/types/database';
 import { useLanguage } from '@/context/LanguageContext';
+import { useChartTheme } from '@/lib/chartTheme';
 
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
 
@@ -21,6 +22,7 @@ export default function SimilarityRanking({
   height = '100%',
 }: SimilarityRankingProps) {
   const { t } = useLanguage();
+  const theme = useChartTheme();
 
   // EChartsの横棒グラフでは、配列の下から上に描画されるため reverse する
   const displayItems = useMemo(() => {
@@ -61,25 +63,25 @@ export default function SimilarityRanking({
             textStyle: {
               fontSize: 15,
               fontWeight: 600,
-              color: '#1e293b',
+              color: theme.textStrong,
             },
           }
         : undefined,
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
-        backgroundColor: 'rgba(255, 255, 255, 0.96)',
-        borderColor: '#e2e8f0',
+        backgroundColor: theme.tooltipBackground,
+        borderColor: theme.tooltipBorder,
         borderWidth: 1,
-        textStyle: { color: '#1e293b' },
+        textStyle: { color: theme.textStrong },
         extraCssText: 'box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-radius: 8px;',
         formatter: (params: Array<{ name?: string; value?: number }>) => {
           const p = params[0];
           if (!p) return '';
           return `
             <div style="font-size: 13px; line-height: 1.5;">
-              <div style="font-weight: 700; color: #1e293b;">${p.name}</div>
-              <div style="color: #64748b; font-size: 12px; margin-top: 2px;">
+              <div style="font-weight: 700; color: ${theme.textStrong};">${p.name}</div>
+              <div style="color: ${theme.textMuted}; font-size: 12px; margin-top: 2px;">
                 ${metricName}: <span style="font-weight: 700; color: #009688;">${p.value}</span>
               </div>
             </div>
@@ -97,20 +99,21 @@ export default function SimilarityRanking({
         type: 'value',
         name: metricName,
         nameLocation: 'end',
+        nameTextStyle: { color: theme.axisName },
         scale: true,
         splitLine: {
-          lineStyle: { type: 'dashed', color: '#f1f5f9' },
+          lineStyle: { type: 'dashed', color: theme.gridLine },
         },
-        axisLine: { lineStyle: { color: '#cbd5e1' } },
-        axisLabel: { color: '#64748b', fontSize: 11 },
+        axisLine: { lineStyle: { color: theme.axisLine } },
+        axisLabel: { color: theme.textMuted, fontSize: 11 },
       },
       yAxis: {
         type: 'category',
         data: categories,
-        axisLine: { lineStyle: { color: '#cbd5e1' } },
+        axisLine: { lineStyle: { color: theme.axisLine } },
         axisTick: { show: false },
         axisLabel: {
-          color: '#334155',
+          color: theme.textCategory,
           fontSize: 11,
           fontWeight: 500,
         },
@@ -125,7 +128,7 @@ export default function SimilarityRanking({
             show: true,
             position: 'right',
             formatter: (params: { value: number }) => params.value.toFixed(3),
-            color: '#475569',
+            color: theme.textLabel,
             fontSize: 11,
             fontWeight: 600,
           },
@@ -145,7 +148,7 @@ export default function SimilarityRanking({
         },
       ],
     };
-  }, [categories, scores, metric, title, t]);
+  }, [categories, scores, metric, title, t, theme]);
 
   return (
     <div className="w-full h-full min-h-[420px] relative">

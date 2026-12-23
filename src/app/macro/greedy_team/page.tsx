@@ -562,28 +562,28 @@ function GreedyTeamContent() {
   }, [teamResult, scoreMetric, metricName, searchMode, targetThreshold, resolvedCombine, stopReasonText, setAnalyticsContext, language, t]);
 
   return (
-    <div className="w-full h-full flex flex-col p-6 space-y-5 overflow-y-auto bg-slate-50">
+    <div className="w-full h-full flex flex-col p-6 space-y-5 overflow-y-auto bg-slate-50 dark:bg-slate-950">
       <div className="flex items-center">
         <BackButton label={t('common.backToMacro', '学習支援メニューに戻る')} fallbackHref="/macro" />
       </div>
 
       {/* ヘッダーカード */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 bg-orange-50 text-orange-600 rounded-lg">
+          <div className="p-2.5 bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400 rounded-lg">
             <UserPlus className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <h1 className="text-2xl font-bold text-slate-800 tracking-tight">
+              <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                 {t('macro.greedyTeam.title', 'チーム編成支援 (Greedy Team Build)')}
               </h1>
-              <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-orange-700 border border-orange-200">
+              <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800">
                 <CheckCircle2 className="w-3.5 h-3.5 text-orange-500" />
                 <span>{t('macro.greedyTeam.badge', '貪欲法による最適編成')}</span>
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
               {t('macro.greedyTeam.subtitle', '目標または指定の数に達するまで、評価指標を最も高める相手を1組織ずつ追加するシミュレーション（スコアは汎用スキル12項目）')}
             </p>
           </div>
@@ -596,12 +596,12 @@ function GreedyTeamContent() {
       )}
 
       {/* コントロールパネル */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4">
         {/* 起点組織選択 */}
-        <div className="p-4 rounded-lg bg-orange-50/50 border border-orange-200 space-y-3">
+        <div className="p-4 rounded-lg bg-orange-50/50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800 space-y-3">
           {/* 大学フィルター (学部・学科レベル時) */}
           {level !== 'university' && universityNames.length > 0 && (
-            <div className="pb-2 border-b border-orange-200/60">
+            <div className="pb-2 border-b border-orange-200/60 dark:border-orange-800">
               <SearchableSelect
                 label={t('macro.bestPair.filterUniv', '大学で絞り込み:')}
                 {...univSelectProps(universityNames, selectedUnivFilter, allUnivLabel, handleUnivFilterChange)}
@@ -613,13 +613,13 @@ function GreedyTeamContent() {
 
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-              <span className="text-xs font-bold text-orange-900 flex items-center gap-1.5">
-                <GraduationCap className="w-4 h-4 text-orange-600" />
+              <span className="text-xs font-bold text-orange-900 dark:text-orange-200 flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 text-orange-600 dark:text-orange-400" />
                 {t('macro.greedyTeam.originOrg', '起点の組織（リーダー組織）を選択:')}
               </span>
               {initialRecord && (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-orange-700 font-medium">
+                  <span className="text-xs text-orange-700 dark:text-orange-300 font-medium">
                     {initialRecord.subject_count} {t('common.subjectCount', '科目')}
                   </span>
                   <AcademicUnitInfoButton
@@ -643,7 +643,7 @@ function GreedyTeamContent() {
               value={initialId}
               onChange={(e) => setInitialId(e.target.value)}
               disabled={isLoading || filteredDataList.length === 0}
-              className="w-full px-3.5 py-2 text-sm bg-white border border-orange-200 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none shadow-xs"
+              className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-orange-200 dark:border-orange-800 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none shadow-xs"
             >
               {filteredDataList.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -658,13 +658,13 @@ function GreedyTeamContent() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
           {/* 評価指標 */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
               <Layers className="w-3.5 h-3.5 text-orange-500" /> {t('macro.metric.label', '評価指標:')}
             </label>
             <select
               value={scoreMetric}
               onChange={(e) => setScoreMetric(e.target.value as MacroScoreMetric)}
-              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
+              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
             >
               <option value="coverage">{t('macro.metric.optionCoverage', 'カバー率 (不足をどれだけ埋めたか)')}</option>
               <option value="balance">{t('macro.metric.optionBalance', 'バランス度 (理想ベクトルへの近さ)')}</option>
@@ -673,13 +673,13 @@ function GreedyTeamContent() {
 
           {/* 探索モード */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
               <Sliders className="w-3.5 h-3.5 text-orange-500" /> {t('macro.greedyTeam.searchMode', '探索モード:')}
             </label>
             <select
               value={searchMode}
               onChange={(e) => setSearchMode(e.target.value as 'team_size' | 'threshold')}
-              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
+              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
             >
               <option value="threshold">{t('macro.greedyTeam.modeThreshold', '目標モード (目標到達まで)')}</option>
               <option value="team_size">{t('macro.greedyTeam.modeTeamSize', '人数指定モード (固定人数)')}</option>
@@ -689,13 +689,13 @@ function GreedyTeamContent() {
           {/* 人数 or 閾値設定 */}
           {searchMode === 'team_size' ? (
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
                 <Users className="w-3.5 h-3.5 text-orange-500" /> {t('macro.greedyTeam.targetSize', '目標チーム人数:')}
               </label>
               <select
                 value={targetTeamSize}
                 onChange={(e) => setTargetTeamSize(Number(e.target.value))}
-                className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
               >
                 <option value={2}>{language === 'en' ? `2-${levelUnit} Team (+1 ${levelUnit})` : `2${levelUnit}チーム (+1${levelUnit})`}</option>
                 <option value={3}>{language === 'en' ? `3-${levelUnit} Team (+2 ${levelUnit})` : `3${levelUnit}チーム (+2${levelUnit})`}</option>
@@ -706,13 +706,13 @@ function GreedyTeamContent() {
             </div>
           ) : (
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
                 <Target className="w-3.5 h-3.5 text-orange-500" /> {t('macro.greedyTeam.targetThreshold', '目標 (評価指標の値):')}
               </label>
               <select
                 value={targetThreshold}
                 onChange={(e) => setTargetThreshold(Number(e.target.value))}
-                className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
               >
                 <option value={0.85}>85%</option>
                 <option value={0.90}>90%</option>
@@ -724,15 +724,15 @@ function GreedyTeamContent() {
 
           {/* 結合方法 */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-              <BarChart2 className="w-3.5 h-3.5 text-slate-500" /> {t('macro.greedyTeam.combineMethod', '結合方法:')}
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+              <BarChart2 className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> {t('macro.greedyTeam.combineMethod', '結合方法:')}
             </label>
             <select
               value={resolvedCombine}
               onChange={(e) => setCombineMethod(e.target.value as 'max' | 'mean')}
               disabled={scoreMetric === 'coverage'}
               title={scoreMetric === 'coverage' ? t('macro.metric.maxFixed', 'カバー率では最大値結合に固定') : undefined}
-              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <option value="max">{t('macro.greedyTeam.methodMax', '最大値結合 (強み集約)')}</option>
               <option value="mean">{t('macro.greedyTeam.methodMean', '平均値結合 (総合底上げ)')}</option>
@@ -741,13 +741,13 @@ function GreedyTeamContent() {
 
           {/* 階層レベル */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-              <Filter className="w-3.5 h-3.5 text-slate-500" /> {t('macro.greedyTeam.hierarchy', '階層レベル:')}
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+              <Filter className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> {t('macro.greedyTeam.hierarchy', '階層レベル:')}
             </label>
             <select
               value={level}
               onChange={(e) => handleLevelChange(e.target.value as HierarchyLevel)}
-              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
+              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none"
             >
               <option value="department">{t('common.departmentLevel', '学科レベル')}</option>
               <option value="faculty">{t('common.facultyLevel', '学部レベル')}</option>
@@ -756,7 +756,7 @@ function GreedyTeamContent() {
           </div>
         </div>
 
-        <p className="text-2xs text-slate-500">
+        <p className="text-2xs text-slate-500 dark:text-slate-400">
           {t('macro.metric.targetGeneral', 'スコアの対象は汎用スキル12項目です（レーダーチャートは知識・汎用の両方を表示します）。')}
         </p>
       </div>
@@ -764,52 +764,52 @@ function GreedyTeamContent() {
       {/* サマリーカード */}
       {teamResult && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-4 rounded-xl border border-orange-200 shadow-2xs bg-orange-50/20">
-            <span className="text-xs text-orange-700 font-bold">{t('macro.greedyTeam.finalScoreLabel', '最終 {metric}').replace('{metric}', metricName)}</span>
-            <div className="text-xl font-bold text-orange-600 mt-1">
+          <div className="p-4 rounded-xl border border-orange-200 dark:border-orange-800 shadow-2xs bg-orange-50/20 dark:bg-orange-950/30">
+            <span className="text-xs text-orange-700 dark:text-orange-300 font-bold">{t('macro.greedyTeam.finalScoreLabel', '最終 {metric}').replace('{metric}', metricName)}</span>
+            <div className="text-xl font-bold text-orange-600 dark:text-orange-400 mt-1">
               {(teamResult.finalScore * 100).toFixed(1)}%
             </div>
-            <span className="text-2xs text-orange-600/80 mt-0.5 block">
+            <span className="text-2xs text-orange-600/80 dark:text-orange-400 mt-0.5 block">
               {t('macro.greedyTeam.baselineToFinal', '起点のみ {base}% から +{diff} pt')
                 .replace('{base}', (teamResult.baselineScore * 100).toFixed(1))
                 .replace('{diff}', ((teamResult.finalScore - teamResult.baselineScore) * 100).toFixed(1))}
             </span>
-            <span className="text-2xs text-slate-500 mt-0.5 block">{scoreMetric === 'coverage' ? coverageDesc : balanceDesc}</span>
+            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">{scoreMetric === 'coverage' ? coverageDesc : balanceDesc}</span>
           </div>
 
-          <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-2xs">
-            <span className="text-xs text-slate-500 font-bold flex items-center gap-1">
+          <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1">
               <TrendingUp className="w-3.5 h-3.5" /> {scoreMetric === 'coverage' ? t('macro.metric.balance', 'バランス度') : t('macro.metric.coverage', 'カバー率')}
             </span>
-            <div className="text-xl font-bold text-slate-800 mt-1">
+            <div className="text-xl font-bold text-slate-800 dark:text-slate-100 mt-1">
               {((scoreMetric === 'coverage' ? teamResult.finalBalance : teamResult.finalCoverage) * 100).toFixed(1)}%
             </div>
-            <span className="text-2xs text-slate-500 mt-0.5 block">{scoreMetric === 'coverage' ? balanceDesc : coverageDesc}</span>
+            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">{scoreMetric === 'coverage' ? balanceDesc : coverageDesc}</span>
             {scoreMetric === 'balance' && resolvedCombine === 'mean' && (
-              <span className="text-2xs text-slate-400 mt-0.5 block">{t('macro.metric.coverageAlwaysMax', 'カバー率は常に最大値結合で計算します')}</span>
+              <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">{t('macro.metric.coverageAlwaysMax', 'カバー率は常に最大値結合で計算します')}</span>
             )}
           </div>
 
-          <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-2xs">
-            <span className="text-xs text-slate-500 font-bold">{t('macro.metric.simA', '専門の近さ')}</span>
-            <div className="text-xl font-bold text-slate-800 mt-1">
+          <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">{t('macro.metric.simA', '専門の近さ')}</span>
+            <div className="text-xl font-bold text-slate-800 dark:text-slate-100 mt-1">
               {teamResult.finalSimA.toFixed(3)}
             </div>
-            <span className="text-2xs text-slate-500 mt-0.5 block">{t('macro.metric.simADesc', '基準の知識スキルと、結合後（最大値）の知識スキルのコサイン類似度。順位には使いません')}</span>
+            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">{t('macro.metric.simADesc', '基準の知識スキルと、結合後（最大値）の知識スキルのコサイン類似度。順位には使いません')}</span>
           </div>
 
-          <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-2xs">
-            <span className="text-xs text-slate-500 font-medium">{t('macro.greedyTeam.status', '編成ステータス')}</span>
-            <div className="text-sm font-bold text-slate-800 mt-2 flex items-center gap-1.5">
+          <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('macro.greedyTeam.status', '編成ステータス')}</span>
+            <div className="text-sm font-bold text-slate-800 dark:text-slate-100 mt-2 flex items-center gap-1.5">
               <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${missedTarget ? 'bg-orange-500' : 'bg-emerald-500'}`}></span>
               <span>{stopReasonText}</span>
             </div>
             {missedTarget && (
-              <span className="text-2xs text-orange-600 mt-0.5 block">
+              <span className="text-2xs text-orange-600 dark:text-orange-400 mt-0.5 block">
                 {t('macro.greedyTeam.targetMissed', '目標 {target}% には届きませんでした').replace('{target}', (targetThreshold * 100).toFixed(0))}
               </span>
             )}
-            <span className="text-2xs text-slate-400 mt-0.5 block">
+            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">
               {t('macro.greedyTeam.teamSizeNote', '起点＋追加 {added}{unit}').replace('{added}', String(teamResult.steps.length)).replace('{unit}', levelUnit)} / {combineName}
             </span>
           </div>
@@ -818,9 +818,9 @@ function GreedyTeamContent() {
 
       {/* チーム編成メンバー一覧バッジ */}
       {teamResult && (
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-2">
-          <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <Users className="w-4 h-4 text-orange-600" />
+        <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-2">
+          <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+            <Users className="w-4 h-4 text-orange-600 dark:text-orange-400" />
             {t('macro.greedyTeam.teamMembersTitle', '編成されたチームメンバー')} ({teamResult.teamMembers.length}{levelUnit}):
           </span>
           <div className="flex flex-wrap gap-2 pt-1">
@@ -829,11 +829,11 @@ function GreedyTeamContent() {
                 key={member.id}
                 className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border ${
                   index === 0
-                    ? 'bg-teal-50 text-teal-700 border-teal-200 font-bold'
-                    : 'bg-slate-50 text-slate-700 border-slate-200'
+                    ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800 font-bold'
+                    : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                 }`}
               >
-                <span className="text-2xs px-1.5 py-0.2 rounded-full bg-white font-bold border border-slate-200">
+                <span className="text-2xs px-1.5 py-0.5 rounded-full bg-white dark:bg-slate-900 font-bold border border-slate-200 dark:border-slate-700">
                   {index === 0 ? t('macro.greedyTeam.initialOrigin', '起点') : `#${index + 1}`}
                 </span>
                 <span>{member.label}</span>
@@ -864,14 +864,14 @@ function GreedyTeamContent() {
       )}
 
       {/* レーダーチャート */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
           <div>
-            <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-              <RadarIcon className="w-5 h-5 text-orange-600" />
+            <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+              <RadarIcon className="w-5 h-5 text-orange-600 dark:text-orange-400" />
               {t('macro.greedyTeam.chartTitle', 'チームスキル推移 レーダーチャート')} ({metricName})
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {t('macro.greedyTeam.chartSubtitle', '起点単体 vs 各ステップ追加メンバー vs 最終チーム合成ベクトル')}
             </p>
           </div>
@@ -896,7 +896,7 @@ function GreedyTeamContent() {
         {/* 2分割レーダーチャート (内部凡例は非表示にして大きく表示) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[440px]">
           {/* 知識関連スキル (左) */}
-          <div className="flex flex-col border border-slate-100 rounded-xl p-3 bg-slate-50/20 shadow-2xs">
+          <div className="flex flex-col border border-slate-100 dark:border-slate-800 rounded-xl p-3 bg-slate-50/20 dark:bg-slate-800/40 shadow-2xs">
             <RadarChart
               title={`${t('charts.radar.knowledgeTitle')} (${teamResult ? teamResult.teamMembers.length : 0}${levelUnit} ${resolvedCombine === 'max' ? 'Max' : 'Mean'})`}
               indicators={knowledgeIndicators}
@@ -907,7 +907,7 @@ function GreedyTeamContent() {
           </div>
 
           {/* 汎用スキル (右) */}
-          <div className="flex flex-col border border-slate-100 rounded-xl p-3 bg-slate-50/20 shadow-2xs">
+          <div className="flex flex-col border border-slate-100 dark:border-slate-800 rounded-xl p-3 bg-slate-50/20 dark:bg-slate-800/40 shadow-2xs">
             <RadarChart
               title={`${t('charts.radar.generalTitle')} (${teamResult ? teamResult.teamMembers.length : 0}${levelUnit} ${resolvedCombine === 'max' ? 'Max' : 'Mean'})`}
               indicators={generalIndicators}
@@ -919,27 +919,27 @@ function GreedyTeamContent() {
         </div>
 
         {/* 2つのレーダーチャート共通の凡例（中央に1つだけ大きめに表示） */}
-        <div className="pt-2 border-t border-slate-100">
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
           <RadarLegend items={legendItems} />
         </div>
 
-        <div className="text-2xs text-slate-400 bg-slate-50/80 px-3 py-2 rounded-lg border border-slate-100 flex items-center justify-between">
+        <div className="text-2xs text-slate-500 dark:text-slate-400 bg-slate-50/80 dark:bg-slate-800/40 px-3 py-2 rounded-lg border border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <span>💡 {t('macro.greedyTeam.hoverHint', '各グラフにマウスを重ねるとスキル別の詳細比率を確認できます。')} {scoreMetric === 'coverage'
             ? t('macro.bestPair.combinedLineHintCoverage', '緑の線は、カバー率の計算と同じく最大値結合のまま（正規化し直さない値）です。')
             : t('macro.greedyTeam.combinedLineHintBalance', '緑の線は結合後に正規化し直した値です。')}</span>
-          <span>{t('macro.bestPair.combineMethod', '結合方式:')} <strong className="text-slate-600 font-semibold">{resolvedCombine === 'max' ? 'Max' : 'Mean'}</strong></span>
+          <span>{t('macro.bestPair.combineMethod', '結合方式:')} <strong className="text-slate-600 dark:text-slate-300 font-semibold">{resolvedCombine === 'max' ? 'Max' : 'Mean'}</strong></span>
         </div>
       </div>
 
       {/* 貪欲法 ステップごとの追加履歴テーブル */}
       {teamResult && (
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-3">
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-slate-800">
+              <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
                 {t('macro.greedyTeam.stepTableTitle', 'ステップごとの追加ログ ＆ スキル補強詳細')}
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {t('macro.greedyTeam.stepTableDesc', '貪欲法により、各ステップで評価指標（{metric}）を最も高くする組織が選定されています').replace('{metric}', metricName)}
               </p>
             </div>
@@ -948,7 +948,7 @@ function GreedyTeamContent() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 text-xs font-semibold">
+                <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 text-xs font-semibold">
                   <th className="py-2.5 px-3 w-16 text-center">{t('macro.greedyTeam.tableRank', 'ステップ')}</th>
                   <th className="py-2.5 px-3">{t('macro.greedyTeam.tableOrg', '追加された組織')}</th>
                   <th className="py-2.5 px-3 w-24 text-right">{t('macro.metric.coverage', 'カバー率')}</th>
@@ -960,13 +960,13 @@ function GreedyTeamContent() {
                     : t('macro.greedyTeam.tableTopSkills', '特に大きく強化されたスキル Top 3')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700 text-xs">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200 text-xs">
                 {/* Step 0: 起点組織 */}
-                <tr className="bg-teal-50/40">
-                  <td className="py-2.5 px-3 text-center font-bold text-teal-700">
+                <tr className="bg-teal-50/40 dark:bg-teal-950/30">
+                  <td className="py-2.5 px-3 text-center font-bold text-teal-700 dark:text-teal-300">
                     {t('macro.greedyTeam.initialOrigin', '起点')}
                   </td>
-                  <td className="py-2.5 px-3 font-semibold text-slate-800">
+                  <td className="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-100">
                     <div className="flex items-center gap-1.5">
                       <span>{teamResult.initialMember.label}</span>
                       <AcademicUnitInfoButton
@@ -986,10 +986,10 @@ function GreedyTeamContent() {
                       />
                     </div>
                   </td>
-                  <td className="py-2.5 px-3 text-right font-medium text-slate-600">
+                  <td className="py-2.5 px-3 text-right font-medium text-slate-600 dark:text-slate-300">
                     {(teamResult.baselineCoverage * 100).toFixed(2)}%
                   </td>
-                  <td className="py-2.5 px-3 text-right font-medium text-slate-600">
+                  <td className="py-2.5 px-3 text-right font-medium text-slate-600 dark:text-slate-300">
                     {(teamResult.baselineBalance * 100).toFixed(2)}%
                   </td>
                   <td className="py-2.5 px-3 text-right text-slate-400">
@@ -998,18 +998,18 @@ function GreedyTeamContent() {
                   <td className="py-2.5 px-3 text-right text-slate-400">
                     -
                   </td>
-                  <td className="py-2.5 px-3 text-slate-500">
+                  <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">
                     {t('macro.greedyTeam.originInitialConfig', '基準初期スキル構成')}
                   </td>
                 </tr>
 
                 {/* 各ステップ */}
                 {teamResult.steps.map((step) => (
-                  <tr key={step.step} className="hover:bg-slate-50/80 transition">
-                    <td className="py-2.5 px-3 text-center font-bold text-orange-700">
+                  <tr key={step.step} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                    <td className="py-2.5 px-3 text-center font-bold text-orange-700 dark:text-orange-300">
                       Step {step.step}
                     </td>
-                    <td className="py-2.5 px-3 font-medium text-slate-800">
+                    <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-100">
                       <div className="flex items-center gap-1.5">
                         <span>{step.addedMember.label}</span>
                         {(() => {
@@ -1032,16 +1032,16 @@ function GreedyTeamContent() {
                         })()}
                       </div>
                     </td>
-                    <td className={`py-2.5 px-3 text-right ${scoreMetric === 'coverage' ? 'font-bold text-orange-700' : 'text-slate-600'}`}>
+                    <td className={`py-2.5 px-3 text-right ${scoreMetric === 'coverage' ? 'font-bold text-orange-700 dark:text-orange-300' : 'text-slate-600 dark:text-slate-300'}`}>
                       {(step.coverage * 100).toFixed(2)}%
                     </td>
-                    <td className={`py-2.5 px-3 text-right ${scoreMetric === 'balance' ? 'font-bold text-orange-700' : 'text-slate-600'}`}>
+                    <td className={`py-2.5 px-3 text-right ${scoreMetric === 'balance' ? 'font-bold text-orange-700 dark:text-orange-300' : 'text-slate-600 dark:text-slate-300'}`}>
                       {(step.balance * 100).toFixed(2)}%
                     </td>
-                    <td className="py-2.5 px-3 text-right font-semibold text-emerald-600">
+                    <td className="py-2.5 px-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">
                       +{(step.improvement * 100).toFixed(2)} pt
                     </td>
-                    <td className="py-2.5 px-3 text-right text-slate-600">
+                    <td className="py-2.5 px-3 text-right text-slate-600 dark:text-slate-300">
                       {step.sim_a.toFixed(3)}
                     </td>
                     <td className="py-2.5 px-3">
@@ -1049,7 +1049,7 @@ function GreedyTeamContent() {
                         {step.topReinforcedSkills.map((sk, i) => (
                           <span
                             key={i}
-                            className="inline-flex items-center px-2 py-0.5 rounded-md text-2xs bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            className="inline-flex items-center px-2 py-0.5 rounded-md text-2xs bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
                           >
                             {getSkillName(sk.code, language)} (+{(sk.delta * 100).toFixed(1)}%)
                           </span>
@@ -1070,7 +1070,7 @@ function GreedyTeamContent() {
 export default function GreedyTeamPage() {
   return (
     <Suspense fallback={
-      <div className="w-full h-full flex items-center justify-center bg-slate-50">
+      <div className="w-full h-full flex items-center justify-center bg-slate-50 dark:bg-slate-800">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600" />
       </div>
     }>

@@ -478,23 +478,23 @@ function SimilarityPageContent() {
   }, [targetRecord, rankingResults, metric, vectorTarget, dataList, setAnalyticsContext, language, t]);
 
   return (
-    <div className="w-full h-full flex flex-col p-6 space-y-5 overflow-y-auto bg-slate-50">
+    <div className="w-full h-full flex flex-col p-6 space-y-5 overflow-y-auto bg-slate-50 dark:bg-slate-950">
       {/* ナビゲーション戻るボタン */}
       <div className="flex items-center">
         <BackButton label={t('common.backToMenu', '分析メニューに戻る')} fallbackHref="/analytics" />
       </div>
 
       {/* ページタイトル & 概要 */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
         <div className="flex items-center space-x-3">
-          <div className="p-2.5 bg-teal-50 text-teal-600 rounded-lg">
+          <div className="p-2.5 bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 rounded-lg">
             <Users className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-800 tracking-tight">
+            <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
               {t('analytics.similarity.heading', '類似度計算ランキング分析')}
             </h1>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
               {t('analytics.similarity.subtitle', '基準学科のスキル構成比（L1正規化ベクトル）をもとに、全国の学科との類似度をリアルタイム算出します')}
             </p>
           </div>
@@ -507,12 +507,12 @@ function SimilarityPageContent() {
       )}
 
       {/* コントロールパネル */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
         {/* 基準対象の選択 */}
-        <div className="p-4 rounded-lg bg-teal-50/50 border border-teal-200 space-y-3">
+        <div className="p-4 rounded-lg bg-teal-50/50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 space-y-3">
           {/* 大学フィルター (学部・学科レベル時) */}
           {level !== 'university' && universityNames.length > 0 && (
-            <div className="pb-2 border-b border-teal-200/60">
+            <div className="pb-2 border-b border-teal-200/60 dark:border-teal-800">
               <SearchableSelect
                 label={t('common.filterUniv', '大学で絞り込み:')}
                 {...univSelectProps(universityNames, selectedUnivFilter, allUnivLabel, handleUnivFilterChange)}
@@ -524,13 +524,13 @@ function SimilarityPageContent() {
 
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-              <span className="text-xs font-bold text-teal-800 flex items-center gap-1.5">
-                <GraduationCap className="w-4 h-4 text-teal-600" />
+              <span className="text-xs font-bold text-teal-800 dark:text-teal-200 flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                 {t('analytics.similarity.primaryLabel', '基準対象 (カリキュラム比較元)')}:
               </span>
               {targetRecord && (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-teal-700 font-medium">
+                  <span className="text-xs text-teal-700 dark:text-teal-300 font-medium">
                     {t('common.subjectCount', '科目数')}: {targetRecord.subject_count} {t('common.subjectsUnit', '科目')}
                   </span>
                   <AcademicUnitInfoButton
@@ -554,7 +554,7 @@ function SimilarityPageContent() {
               value={targetId}
               onChange={(e) => setTargetId(e.target.value)}
               disabled={isLoading || filteredDataList.length === 0}
-              className="w-full px-3.5 py-2 text-sm bg-white border border-teal-200 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none shadow-sm"
+              className="w-full px-3.5 py-2 text-sm bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-800 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none shadow-sm"
             >
               {filteredDataList.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -569,13 +569,13 @@ function SimilarityPageContent() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
           {/* 計算指標 */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-              <Calculator className="w-3.5 h-3.5 text-slate-500" /> {t('analytics.similarity.metricLabel', '計算指標:')}
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+              <Calculator className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> {t('analytics.similarity.metricLabel', '計算指標:')}
             </label>
             <select
               value={metric}
               onChange={(e) => setMetric(e.target.value as MetricType)}
-              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none"
+              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none"
             >
               <option value="cosine">{t('analytics.similarity.metricCosine', 'コサイン類似度 (標準)')}</option>
               <option value="dot">{t('analytics.similarity.metricDot', '内積スコア')}</option>
@@ -586,13 +586,13 @@ function SimilarityPageContent() {
 
           {/* 対象スキル */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-              <BarChart2 className="w-3.5 h-3.5 text-slate-500" /> {t('analytics.similarity.skillsLabel', '対象スキル:')}
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+              <BarChart2 className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> {t('analytics.similarity.skillsLabel', '対象スキル:')}
             </label>
             <select
               value={vectorTarget}
               onChange={(e) => setVectorTarget(e.target.value as VectorTarget)}
-              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none"
+              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none"
             >
               <option value="all">{t('analytics.similarity.skillsAll', '全24スキル統合 (知識+汎用)')}</option>
               <option value="knowledge">{t('analytics.similarity.skillsKnowledge', '知識関連スキルのみ (12項目)')}</option>
@@ -602,13 +602,13 @@ function SimilarityPageContent() {
 
           {/* 比較対象の絞り込み */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-              <Building2 className="w-3.5 h-3.5 text-slate-500" /> {t('analytics.similarity.scopeLabel', '比較対象の絞り込み:')}
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+              <Building2 className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> {t('analytics.similarity.scopeLabel', '比較対象の絞り込み:')}
             </label>
             <select
               value={filterUniversity}
               onChange={(e) => setFilterUniversity(e.target.value as TargetFilter)}
-              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none"
+              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none"
             >
               <option value="all">{t('analytics.similarity.scopeAll', '全大学・学科を対象')}</option>
               <option value="diff">{t('analytics.similarity.scopeOther', '他大学のみ (自大学を除く)')}</option>
@@ -618,13 +618,13 @@ function SimilarityPageContent() {
 
           {/* 階層レベル */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-600 flex items-center gap-1">
-              <Filter className="w-3.5 h-3.5 text-slate-500" /> {t('common.level', '階層レベル')}:
+            <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1">
+              <Filter className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" /> {t('common.level', '階層レベル')}:
             </label>
             <select
               value={level}
               onChange={(e) => handleLevelChange(e.target.value as HierarchyLevel)}
-              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none"
+              className="w-full px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none"
             >
               <option value="department">{t('common.departmentLevel', '学科レベル')}</option>
               <option value="faculty">{t('common.facultyLevel', '学部レベル')}</option>
@@ -635,10 +635,10 @@ function SimilarityPageContent() {
       </div>
 
       {/* Top 10 類似度横棒グラフ */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col min-h-[460px]">
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col min-h-[460px]">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-            <BarChart2 className="w-5 h-5 text-teal-600" />
+          <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <BarChart2 className="w-5 h-5 text-teal-600 dark:text-teal-400" />
             {t('analytics.similarity.rankingHeading', 'Top 10 類似度ランキング')}
           </h2>
           <span className="text-xs text-slate-400 flex items-center gap-1.5">
@@ -680,12 +680,12 @@ function SimilarityPageContent() {
       </div>
 
       {/* ランキング詳細一覧テーブル */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+      <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-slate-800">
+          <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">
             {t('analytics.similarity.rankingTitle', 'カリキュラム類似度ランキング')}
           </h3>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
             {candidates.length} {t('common.subjectsUnit', '件')}
           </span>
         </div>
@@ -693,7 +693,7 @@ function SimilarityPageContent() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/75 text-slate-600 text-xs font-semibold">
+              <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 text-xs font-semibold">
                 <th className="py-2.5 px-3 w-16 text-center">{t('analytics.similarity.tableRank', '順位')}</th>
                 <th className="py-2.5 px-3">{t('common.university', '大学名')}</th>
                 <th className="py-2.5 px-3">{t('analytics.similarity.tableTarget', '学部・学科名')}</th>
@@ -701,22 +701,22 @@ function SimilarityPageContent() {
                 <th className="py-2.5 px-3 w-36 text-center">{t('common.actions', 'アクション')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200">
               {rankingResults.map((item) => {
                 const targetDeptName = item.department_name || item.faculty_name || '';
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50/80 transition">
+                  <tr key={item.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
                     <td className="py-2.5 px-3 text-center">
                       <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
-                        item.rank === 1 ? 'bg-amber-100 text-amber-800' :
-                        item.rank === 2 ? 'bg-slate-200 text-slate-700' :
-                        item.rank === 3 ? 'bg-amber-50 text-amber-700 border border-amber-200' :
-                        'text-slate-500'
+                        item.rank === 1 ? 'bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200' :
+                        item.rank === 2 ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' :
+                        item.rank === 3 ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800' :
+                        'text-slate-500 dark:text-slate-400'
                       }`}>
                         {item.rank}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 font-medium text-slate-800">
+                    <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-100">
                       {item.university_name}
                     </td>
                     <td className="py-2.5 px-3">
@@ -737,16 +737,16 @@ function SimilarityPageContent() {
                         />
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-teal-700">
+                    <td className="py-2.5 px-3 text-right font-bold text-teal-700 dark:text-teal-300">
                       {item.score.toFixed(4)}
                     </td>
                     <td className="py-2.5 px-3 text-center">
                       <Link
                         href={`/analytics/radar_chart?primaryId=${targetRecord.id}&compareId=${item.id}`}
-                        className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md text-xs font-medium bg-teal-50 text-teal-700 hover:bg-teal-100 transition shadow-xs border border-teal-200/60"
+                        className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md text-xs font-medium bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition shadow-xs border border-teal-200/60 dark:border-teal-800"
                         title={t('analytics.similarity.tableAction', 'レーダー比較')}
                       >
-                        <Radar className="w-3.5 h-3.5 text-teal-600" />
+                        <Radar className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                         <span>{t('analytics.similarity.tableAction', 'レーダー比較')}</span>
                       </Link>
                     </td>
@@ -764,7 +764,7 @@ function SimilarityPageContent() {
 export default function SimilarityPage() {
   return (
     <Suspense fallback={
-      <div className="w-full h-full flex items-center justify-center bg-slate-50">
+      <div className="w-full h-full flex items-center justify-center bg-slate-50 dark:bg-slate-800">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
       </div>
     }>
