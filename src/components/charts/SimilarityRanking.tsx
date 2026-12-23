@@ -106,7 +106,7 @@ export default function SimilarityRanking({
           lineStyle: { type: 'dashed', color: theme.gridLine },
         },
         axisLine: { lineStyle: { color: theme.axisLine } },
-        axisLabel: { color: theme.textMuted, fontSize: 11 },
+        axisLabel: { color: theme.textMuted, fontSize: 11, hideOverlap: true },
       },
       yAxis: {
         type: 'category',

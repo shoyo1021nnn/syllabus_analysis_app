@@ -620,7 +620,7 @@ function GreedyTeamContent() {
               {initialRecord && (
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-orange-700 dark:text-orange-300 font-medium">
-                    {initialRecord.subject_count} {t('common.subjectCount', '科目')}
+                    {initialRecord.subject_count} {t('common.subjectsUnit', '科目')}
                   </span>
                   <AcademicUnitInfoButton
                     target={{
@@ -647,7 +647,7 @@ function GreedyTeamContent() {
             >
               {filteredDataList.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {formatLabel(item)} ({item.subject_count} {t('common.subjectCount', '科目')})
+                  {formatLabel(item)} ({item.subject_count} {t('common.subjectsUnit', '科目')})
                 </option>
               ))}
             </select>

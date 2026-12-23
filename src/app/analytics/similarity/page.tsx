@@ -686,7 +686,7 @@ function SimilarityPageContent() {
             {t('analytics.similarity.rankingTitle', 'カリキュラム類似度ランキング')}
           </h3>
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            {candidates.length} {t('common.subjectsUnit', '件')}
+            {candidates.length} {t(`macro.metric.units.${level}`, '件')}
           </span>
         </div>
 

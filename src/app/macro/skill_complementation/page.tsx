@@ -544,7 +544,7 @@ function SkillComplementationContent() {
               {targetRecord && (
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-orange-700 dark:text-orange-300 font-medium">
-                    {targetRecord.subject_count} {t('common.subjectCount', '科目')}
+                    {targetRecord.subject_count} {t('common.subjectsUnit', '科目')}
                   </span>
                   <AcademicUnitInfoButton
                     target={{
@@ -571,7 +571,7 @@ function SkillComplementationContent() {
             >
               {filteredDataList.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {formatLabel(item)} ({item.subject_count} {t('common.subjectCount', '科目')})
+                  {formatLabel(item)} ({item.subject_count} {t('common.subjectsUnit', '科目')})
                 </option>
               ))}
             </select>
@@ -772,7 +772,7 @@ function SkillComplementationContent() {
             </p>
           </div>
           <span className="text-xs text-slate-400">
-            {candidates.length} {t('common.subjectCount', '件')}
+            {candidates.length} {unitName}
           </span>
         </div>
 

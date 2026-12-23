@@ -334,7 +334,7 @@ export default function MicroPortfolioPage() {
           <div className="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-center">
             <div className="text-2xs text-indigo-600 dark:text-indigo-400 font-semibold">{t('micro.portfolio.enrolledCount', '登録科目数')}</div>
             <div className="text-lg font-bold text-indigo-950 dark:text-white leading-tight">
-              {enrolledCourses.length} <span className="text-xs font-normal">{t('common.subjectCount', '科目')}</span>
+              {enrolledCourses.length} <span className="text-xs font-normal">{t('common.subjectsUnit', '科目')}</span>
             </div>
           </div>
           <div className="px-3.5 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-center">
@@ -431,7 +431,7 @@ export default function MicroPortfolioPage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <span className="text-2xs font-bold text-slate-500">
-                    {t('micro.portfolio.searchResults', '検索結果')} ({searchResults.length}{t('common.subjectCount', '件')})
+                    {t('micro.portfolio.searchResults', '検索結果')} ({searchResults.length} {t('common.subjectsUnit', '科目')})
                   </span>
                   {selectedCourseIds.size > 0 && (
                     <span className="px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-2xs">
