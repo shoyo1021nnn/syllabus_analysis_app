@@ -18,6 +18,7 @@ import { useAcademicUnitModal } from '@/context/AcademicUnitModalContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { KNOWLEDGE_SKILLS, GENERAL_SKILLS } from '@/lib/vectorUtils';
 import { canOpenInAnalysis } from '@/lib/excludedUnits';
+import { toSkillRatios } from '@/lib/skillRatio';
 
 export default function AcademicUnitInfoModal() {
   const { language, t } = useLanguage();
@@ -59,7 +60,7 @@ export default function AcademicUnitInfoModal() {
 
   const topKnowledgeSkills = useMemo(() => {
     if (!knowledgeVector || knowledgeVector.length === 0) return [];
-    return knowledgeVector
+    return toSkillRatios(knowledgeVector)
       .map((val, idx) => ({ 
         name: language === 'en' 
           ? (KNOWLEDGE_SKILLS[idx]?.nameEn || KNOWLEDGE_SKILLS[idx]?.nameJa || `A-${idx+1}`) 
@@ -72,7 +73,7 @@ export default function AcademicUnitInfoModal() {
 
   const topGeneralSkills = useMemo(() => {
     if (!generalVector || generalVector.length === 0) return [];
-    return generalVector
+    return toSkillRatios(generalVector)
       .map((val, idx) => ({ 
         name: language === 'en' 
           ? (GENERAL_SKILLS[idx]?.nameEn || GENERAL_SKILLS[idx]?.nameJa || `B-${idx+1}`) 

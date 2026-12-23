@@ -12,7 +12,6 @@ import {
   getRadarIndicators, 
   KNOWLEDGE_SKILLS, 
   GENERAL_SKILLS, 
-  applyNormalization,
   combineVectors
 } from '@/lib/vectorUtils';
 import RadarChart, { RadarSeriesItem } from '@/components/charts/RadarChart';
@@ -34,6 +33,7 @@ import { ALL_UNIVERSITIES, UnivFilterValue, filterByUniversity, filterForTarget,
 import AcademicUnitInfoButton from '@/components/AcademicUnitInfoButton';
 import { getDepartmentName, getFacultyName } from '@/lib/recordFields';
 import { dropExcludedUnits } from '@/lib/excludedUnits';
+import { toSkillRatios } from '@/lib/skillRatio';
 
 // Supabaseデータ未投入時のリアルなフォールバックサンプルデータ
 const MOCK_DEPARTMENTS: SkillVectorDepartment[] = [
@@ -302,7 +302,7 @@ function RadarChartContent() {
 
   // L1正規化を必ず適用するヘルパー (24次元は知識・汎用それぞれ総和100%)
   const toPercent = (vec: number[] = []) =>
-    applyNormalization(vec, 'l1').map((v) => Number((v * 100).toFixed(2)));
+    toSkillRatios(vec);
 
   // シリーズデータの生成
   // 分割表示: 知識12次元・汎用12次元をそれぞれL1正規化 (各総和100%)

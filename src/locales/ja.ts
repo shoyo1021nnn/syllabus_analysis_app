@@ -40,7 +40,7 @@ export const ja = {
     copy: "コピー",
     copied: "コピー完了",
     clearFilter: "絞り込みを解除",
-    notAnalysisTarget: "共通科目・資格課程など学科でない単位や旧学科のため、学科の比較・補完の対象に含めていません",
+    notAnalysisTarget: "共通科目・資格課程など学部・学科でない単位や旧学科のため、比較・補完の対象に含めていません",
     noUniversityFound: "該当する大学が見つかりません",
   },
   dbError: {

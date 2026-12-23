@@ -29,6 +29,7 @@ import { SearchableSelect } from '@/components/SearchableSelect';
 import DatabaseErrorBanner from '@/components/DatabaseErrorBanner';
 import { DbErrorInfo, errorDetail } from '@/lib/dbError';
 import { canOpenInAnalysis } from '@/lib/excludedUnits';
+import { toSkillRatios } from '@/lib/skillRatio';
 
 // フォールバック用のダミーデータ（万一Supabase接続不可時の安全策）
 const MOCK_UNIVERSITIES: SkillVectorUniversity[] = [
@@ -261,7 +262,7 @@ export default function UniversitiesPage() {
   // Topスキル算出ヘルパー
   const getTopSkills = (vec: number[] = [], skills: typeof KNOWLEDGE_SKILLS, count = 3) => {
     if (!vec || vec.length === 0) return [];
-    return vec
+    return toSkillRatios(vec)
       .map((val, idx) => ({ 
         name: language === 'en' ? (skills[idx]?.nameEn || skills[idx]?.nameJa || '') : (skills[idx]?.nameJa || ''), 
         val 
