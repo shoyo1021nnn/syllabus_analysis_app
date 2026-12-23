@@ -39,6 +39,7 @@ export const ja = {
     backToMacro: "学習支援メニューに戻る",
     copy: "コピー",
     copied: "コピー完了",
+    clearFilter: "絞り込みを解除",
     noUniversityFound: "該当する大学が見つかりません",
   },
   dbError: {
@@ -532,6 +533,7 @@ export const ja = {
       filterUnivCompare: "大学で絞り込み (比較):",
       univFilterPrimary: "大学絞り込み (基準):",
       univFilterCompare: "大学絞り込み (比較):",
+      exportTitle: "レーダーチャート分析",
       searchUniv: "大学名を検索・選択...",
       baseTarget: "基準対象 (Teal)",
       loading: "データを読み込み中...",
