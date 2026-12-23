@@ -672,7 +672,7 @@ export default function UniversitiesPage() {
                       {dept.department_name}
                     </div>
                     <div className="text-2xs text-slate-500">
-                      {t('universities.deptTotalCourses')} <strong className="text-emerald-700 dark:text-emerald-400">{dept.subject_count}{t('universities.coursesUnit')}</strong>
+                      {t('universities.deptTotalCourses')} <strong className="text-emerald-700 dark:text-emerald-400">{dept.subject_count} {t('universities.coursesUnit')}</strong>
                     </div>
                   </div>
 

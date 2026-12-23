@@ -272,7 +272,7 @@ export default function AcademicUnitInfoModal() {
                             ? 'bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200 font-semibold' 
                             : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
                         }`}>
-                          {s.subjectCount}{t('modal.unitInfo.coursesUnit')}
+                          {s.subjectCount} {t('modal.unitInfo.coursesUnit')}
                         </span>
                       </button>
                     );
