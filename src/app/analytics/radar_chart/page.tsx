@@ -607,13 +607,26 @@ function RadarChartContent() {
                 <option value="25">{t('analytics.radar.scale25', '25% (超高倍率 4x)')}</option>
               </select>
             </div>
+
+            {/* 比較ON/OFF（比較OFFのときもここから戻せるよう、常に表示する） */}
+            <label className="inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer select-none text-slate-700 bg-white px-2.5 py-1.5 rounded-full border border-orange-200 hover:bg-orange-50 transition shadow-2xs">
+              <input
+                type="checkbox"
+                checked={isCompareEnabled}
+                onChange={(e) => setIsCompareEnabled(e.target.checked)}
+                className="w-3.5 h-3.5 text-orange-600 rounded border-orange-300 focus:ring-orange-500 cursor-pointer"
+              />
+              <span>{isCompareEnabled ? t('analytics.radar.compareModeOn', '比較ON') : t('analytics.radar.compareModeOff', '比較OFF')}</span>
+            </label>
           </div>
         </div>
 
-        {/* 対象選択 (基準 vs 比較) */}
+        {/* 対象選択 (基準 vs 比較)
+            見出し行が片方だけ折り返しても左右の選択欄の高さが揃うよう、比較ONのときは選択欄をカードの下端に寄せる。
+            比較OFFのときは右のカードのほうが高くなり、基準対象カードの見出しと選択欄の間が空くため寄せない。 */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* 対象 1 (基準: 青緑/ティール) */}
-          <div className="p-3.5 rounded-lg bg-teal-50/40 border border-teal-200 space-y-2.5">
+          <div className="p-3.5 rounded-lg bg-teal-50/40 border border-teal-200 flex flex-col space-y-2.5">
             {/* 基準対象用 大学フィルター (学部・学科時) */}
             {level !== 'university' && universityNames.length > 0 && (
               <div className="pb-2 border-b border-teal-200/60">
@@ -626,7 +639,7 @@ function RadarChartContent() {
               </div>
             )}
 
-            <div>
+            <div className="flex-1 flex flex-col">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-teal-800 flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
@@ -659,7 +672,7 @@ function RadarChartContent() {
                 value={primaryId}
                 onChange={(e) => setPrimaryId(e.target.value)}
                 disabled={isLoading || filteredPrimaryList.length === 0}
-                className="w-full px-3 py-2 text-sm bg-white border border-teal-200 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none shadow-sm"
+                className={`w-full px-3 py-2 text-sm bg-white border border-teal-200 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none shadow-sm ${isCompareEnabled ? 'mt-auto' : ''}`}
               >
                 {filteredPrimaryList.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -670,67 +683,10 @@ function RadarChartContent() {
             </div>
           </div>
 
-          {/* 対象 2 (比較: 橙/テラコッタオレンジ) */}
-          <div className={`p-3.5 rounded-lg border transition space-y-2.5 ${isCompareEnabled ? 'bg-orange-50/40 border-orange-200' : 'bg-slate-50/60 border-slate-200'}`}>
-            {/* ヘッダー: 見出し + 比較ON/OFFトグル */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-orange-800 flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
-                  {t('analytics.radar.compareTarget', '比較対象 (橙)')}
-                </span>
-                <label className="inline-flex items-center gap-1.5 text-2xs font-semibold cursor-pointer select-none text-slate-700 bg-white px-2 py-0.5 rounded-full border border-orange-200 hover:bg-orange-50 transition shadow-2xs">
-                  <input
-                    type="checkbox"
-                    checked={isCompareEnabled}
-                    onChange={(e) => setIsCompareEnabled(e.target.checked)}
-                    className="w-3.5 h-3.5 text-orange-600 rounded border-orange-300 focus:ring-orange-500 cursor-pointer"
-                  />
-                  <span>{isCompareEnabled ? t('analytics.radar.compareModeOn', '比較ON') : t('analytics.radar.compareModeOff', '比較OFF')}</span>
-                </label>
-              </div>
-
-              {isCompareEnabled && compareRecord && (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-orange-700 font-medium flex items-center gap-1">
-                    <BookOpen className="w-3.5 h-3.5" /> {t('common.subjectCount', '科目数')}: {compareRecord.subject_count}
-                  </span>
-                  <AcademicUnitInfoButton
-                    target={{
-                      id: compareRecord.id,
-                      universityName: compareRecord.university_name,
-                      facultyName: getFacultyName(compareRecord),
-                      departmentName: getDepartmentName(compareRecord),
-                      subjectCount: compareRecord.subject_count,
-                      websiteUrl: compareRecord.website_url,
-                      level,
-                      knowledgeVector: compareRecord.knowledge_vector,
-                      generalVector: compareRecord.general_vector,
-                    }}
-                    variant="badge"
-                    size="2xs"
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* 比較有効時のセレクター群 / 無効時のガイダンス */}
-            {!isCompareEnabled ? (
-              <div className="py-4 px-3 text-center rounded-lg border border-dashed border-orange-300/80 bg-white/80 flex flex-col items-center justify-center gap-2">
-                <p className="text-xs text-slate-600 font-medium">
-                  {t('analytics.radar.compareDisabledNotice', '現在は基準対象のみの「単体表示」です')}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setIsCompareEnabled(true)}
-                  className="px-3 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 rounded-lg shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
-                >
-                  <CheckSquare className="w-3.5 h-3.5" />
-                  {t('analytics.radar.enableCompareBtn', '比較対象を追加して比較する')}
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-2.5">
+          {/* 対象 2 (比較: 橙/テラコッタオレンジ)。比較ONのときは基準対象カードと同じ配置にする */}
+          <div className={`p-3.5 rounded-lg border transition flex flex-col space-y-2.5 ${isCompareEnabled ? 'bg-orange-50/40 border-orange-200' : 'bg-slate-50/60 border-slate-200'}`}>
+            {isCompareEnabled ? (
+              <>
                 {/* 比較対象用 大学フィルター (学部・学科時) */}
                 {level !== 'university' && universityNames.length > 0 && (
                   <div className="pb-2 border-b border-orange-200/60">
@@ -743,19 +699,71 @@ function RadarChartContent() {
                   </div>
                 )}
 
-                <select
-                  value={compareId}
-                  onChange={(e) => setCompareId(e.target.value)}
-                  disabled={isLoading || filteredCompareList.length === 0}
-                  className="w-full px-3 py-2 text-sm bg-white border border-orange-200 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none shadow-sm disabled:bg-slate-100 disabled:text-slate-400"
-                >
-                  {filteredCompareList.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {formatLabel(item)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                <div className="flex-1 flex flex-col">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-bold text-orange-800 flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                      {t('analytics.radar.compareTarget', '比較対象 (橙)')}
+                    </span>
+                    {compareRecord && (
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs text-orange-700 font-medium flex items-center gap-1">
+                          <BookOpen className="w-3.5 h-3.5" /> {t('common.subjectCount', '科目数')}: {compareRecord.subject_count}
+                        </span>
+                        <AcademicUnitInfoButton
+                          target={{
+                            id: compareRecord.id,
+                            universityName: compareRecord.university_name,
+                            facultyName: getFacultyName(compareRecord),
+                            departmentName: getDepartmentName(compareRecord),
+                            subjectCount: compareRecord.subject_count,
+                            websiteUrl: compareRecord.website_url,
+                            level,
+                            knowledgeVector: compareRecord.knowledge_vector,
+                            generalVector: compareRecord.general_vector,
+                          }}
+                          variant="badge"
+                          size="2xs"
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <select
+                    value={compareId}
+                    onChange={(e) => setCompareId(e.target.value)}
+                    disabled={isLoading || filteredCompareList.length === 0}
+                    className="w-full px-3 py-2 text-sm bg-white border border-orange-200 rounded-lg text-slate-800 font-medium focus:ring-2 focus:ring-orange-500 focus:outline-none shadow-sm mt-auto disabled:bg-slate-100 disabled:text-slate-400"
+                  >
+                    {filteredCompareList.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {formatLabel(item)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            ) : (
+              <>
+                <span className="text-xs font-bold text-orange-800 flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                  {t('analytics.radar.compareTarget', '比較対象 (橙)')}
+                </span>
+
+                {/* 比較無効時のガイダンス */}
+                <div className="py-4 px-3 text-center rounded-lg border border-dashed border-orange-300/80 bg-white/80 flex flex-col items-center justify-center gap-2">
+                  <p className="text-xs text-slate-600 font-medium">
+                    {t('analytics.radar.compareDisabledNotice', '現在は基準対象のみの「単体表示」です')}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsCompareEnabled(true)}
+                    className="px-3 py-1.5 text-xs font-bold text-white bg-orange-600 hover:bg-orange-700 rounded-lg shadow-2xs transition flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <CheckSquare className="w-3.5 h-3.5" />
+                    {t('analytics.radar.enableCompareBtn', '比較対象を追加して比較する')}
+                  </button>
+                </div>
+              </>
             )}
           </div>
         </div>
