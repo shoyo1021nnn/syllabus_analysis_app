@@ -209,6 +209,7 @@ export default function ClusterScatterPlot({
         name: xName,
         nameLocation: 'middle',
         nameGap: 32,
+        nameTextStyle: { color: '#475569' }, // 省略すると軸線と同じ薄い色になる
         type: 'value',
         scale: true,
         splitLine: {
@@ -221,6 +222,7 @@ export default function ClusterScatterPlot({
         name: yName,
         nameLocation: 'middle',
         nameGap: 38,
+        nameTextStyle: { color: '#475569' },
         type: 'value',
         scale: true,
         splitLine: {

@@ -792,7 +792,7 @@ function RadarChartContent() {
                       indicators: generalIndicators,
                       seriesData: generalSeries,
                     }}
-                    mainTitle={`${primaryRecord ? formatLabel(primaryRecord) : ''}${isCompareEnabled && compareRecord ? ` vs ${formatLabel(compareRecord)}` : ''} ${t('macro.radar.title', 'レーダーチャート分析')}`}
+                    mainTitle={`${primaryRecord ? formatLabel(primaryRecord) : ''}${isCompareEnabled && compareRecord ? ` vs ${formatLabel(compareRecord)}` : ''} ${t('analytics.radar.exportTitle', 'レーダーチャート分析')}`}
                     filename={`radar_chart_${primaryRecord ? formatLabel(primaryRecord) : ''}${isCompareEnabled && compareRecord ? `_vs_${formatLabel(compareRecord)}` : ''}.png`}
                   />
                 </div>

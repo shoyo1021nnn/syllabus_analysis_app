@@ -39,6 +39,7 @@ export const en = {
     backToMacro: "Back to Macro Menu",
     copy: "Copy",
     copied: "Copied",
+    clearFilter: "Clear filter",
     noUniversityFound: "No matching universities found",
   },
   dbError: {
@@ -532,6 +533,7 @@ export const en = {
       filterUnivCompare: "Filter University (Compare):",
       univFilterPrimary: "Filter University (Base):",
       univFilterCompare: "Filter University (Compare):",
+      exportTitle: "Radar Chart Analysis",
       searchUniv: "Search university...",
       baseTarget: "Base Target (Teal)",
       loading: "Loading data...",

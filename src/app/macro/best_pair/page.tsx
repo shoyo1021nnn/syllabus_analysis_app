@@ -546,7 +546,7 @@ function BestPairContent() {
               <SearchableSelect
                 label={t('macro.bestPair.filterUniv', '大学で絞り込み:')}
                 {...univSelectProps(universityNames, selectedUnivFilter, allUnivLabel, handleUnivFilterChange)}
-                placeholder={t('complementation.searchPlaceholder', '大学名を検索・選択...')}
+                placeholder={t('macro.complementation.searchPlaceholder', '大学名を検索・選択...')}
                 colorScheme="orange"
               />
             </div>

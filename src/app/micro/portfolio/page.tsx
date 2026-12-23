@@ -720,14 +720,14 @@ export default function MicroPortfolioPage() {
                 <p>{t('micro.portfolio.chartEmpty', '履修科目が登録されると、スキルレーダーチャートが表示されます')}</p>
               </div>
             ) : (
-              <div className="space-y-6 pt-2">
+              <div className="@container space-y-6 pt-2">
                 {chartTab === 'both' ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 @xl:grid-cols-2 gap-4">
                     <div className="bg-slate-50/50 dark:bg-slate-800/30 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
                       <div className="text-center text-xs font-bold text-indigo-700 dark:text-indigo-300 mb-1">
                         {t('charts.radar.specializedSkills')}
                       </div>
-                      <div className="h-72">
+                      <div className="h-[380px]">
                         <RadarChart
                           indicators={indicatorsKnowledge}
                           seriesData={seriesKnowledge}
@@ -741,7 +741,7 @@ export default function MicroPortfolioPage() {
                       <div className="text-center text-xs font-bold text-blue-700 dark:text-blue-300 mb-1">
                         {t('charts.radar.genericSkills')}
                       </div>
-                      <div className="h-72">
+                      <div className="h-[380px]">
                         <RadarChart
                           indicators={indicatorsGeneral}
                           seriesData={seriesGeneral}
