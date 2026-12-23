@@ -415,7 +415,7 @@ export default function UniversitiesPage() {
 
           {/* クイック切替ピル */}
           <div className="flex flex-wrap gap-1.5 pt-1">
-            <span className="text-2xs text-slate-400 self-center mr-1">{t('universities.quickSwitch')}</span>
+            <span className="text-2xs text-slate-500 dark:text-slate-400 self-center mr-1">{t('universities.quickSwitch')}</span>
             {universityNames.slice(0, 7).map((univ) => {
               const isActive = univ === selectedUnivName;
               return (
@@ -466,7 +466,7 @@ export default function UniversitiesPage() {
                   <ExternalLink className="w-3.5 h-3.5 ml-0.5" />
                 </a>
               ) : (
-                <span className="text-2xs text-slate-400">{t('universities.unregisteredUrl')}</span>
+                <span className="text-2xs text-slate-500 dark:text-slate-400">{t('universities.unregisteredUrl')}</span>
               )}
             </div>
 
@@ -558,7 +558,7 @@ export default function UniversitiesPage() {
 
                   <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-700/60">
                     <span>{fac.subject_count} {t('universities.coursesUnit')}</span>
-                    <span className="text-2xs text-slate-400">{isSelected ? t('universities.selectedStatus') : t('universities.selectAction')}</span>
+                    <span className="text-2xs text-slate-500 dark:text-slate-400">{isSelected ? t('universities.selectedStatus') : t('universities.selectAction')}</span>
                   </div>
                 </button>
               );
@@ -601,7 +601,7 @@ export default function UniversitiesPage() {
                   <ExternalLink className="w-3.5 h-3.5 ml-0.5" />
                 </a>
               ) : (
-                <span className="text-2xs text-slate-400">{t('universities.unregisteredUrl')}</span>
+                <span className="text-2xs text-slate-500 dark:text-slate-400">{t('universities.unregisteredUrl')}</span>
               )}
             </div>
 
@@ -682,7 +682,7 @@ export default function UniversitiesPage() {
                         {t('universities.detailShowing')}
                       </span>
                     ) : (
-                      <span className="text-2xs text-slate-400 hover:text-emerald-600">
+                      <span className="text-2xs text-slate-500 dark:text-slate-400 hover:text-emerald-600">
                         {t('universities.detailAction')}
                       </span>
                     )}
@@ -731,7 +731,7 @@ export default function UniversitiesPage() {
                   <ExternalLink className="w-3.5 h-3.5 ml-0.5" />
                 </a>
               ) : (
-                <span className="text-2xs text-slate-400">{t('universities.unregisteredUrl')}</span>
+                <span className="text-2xs text-slate-500 dark:text-slate-400">{t('universities.unregisteredUrl')}</span>
               )}
             </div>
 
@@ -819,7 +819,7 @@ export default function UniversitiesPage() {
 
             {/* 他機能へのクイックアクションボタン */}
             <div className="pt-2 flex flex-wrap items-center justify-end gap-2.5 border-t border-emerald-100 dark:border-slate-800">
-              <span className="text-2xs text-slate-400 mr-1">{t('universities.analyzeDept')}</span>
+              <span className="text-2xs text-slate-500 dark:text-slate-400 mr-1">{t('universities.analyzeDept')}</span>
               <Link
                 href={`/analytics/radar_chart?primaryUniv=${encodeURIComponent(selectedUnivName)}&primaryDept=${encodeURIComponent(currentDept.department_name)}`}
                 className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 dark:hover:bg-emerald-900 transition border border-emerald-200 dark:border-emerald-800 shadow-2xs"

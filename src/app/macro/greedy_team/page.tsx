@@ -786,7 +786,7 @@ function GreedyTeamContent() {
             </div>
             <span className="text-2xs text-slate-500 mt-0.5 block">{scoreMetric === 'coverage' ? balanceDesc : coverageDesc}</span>
             {scoreMetric === 'balance' && resolvedCombine === 'mean' && (
-              <span className="text-2xs text-slate-400 mt-0.5 block">{t('macro.metric.coverageAlwaysMax', 'カバー率は常に最大値結合で計算します')}</span>
+              <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">{t('macro.metric.coverageAlwaysMax', 'カバー率は常に最大値結合で計算します')}</span>
             )}
           </div>
 
@@ -809,7 +809,7 @@ function GreedyTeamContent() {
                 {t('macro.greedyTeam.targetMissed', '目標 {target}% には届きませんでした').replace('{target}', (targetThreshold * 100).toFixed(0))}
               </span>
             )}
-            <span className="text-2xs text-slate-400 mt-0.5 block">
+            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">
               {t('macro.greedyTeam.teamSizeNote', '起点＋追加 {added}{unit}').replace('{added}', String(teamResult.steps.length)).replace('{unit}', levelUnit)} / {combineName}
             </span>
           </div>
@@ -923,7 +923,7 @@ function GreedyTeamContent() {
           <RadarLegend items={legendItems} />
         </div>
 
-        <div className="text-2xs text-slate-400 bg-slate-50/80 px-3 py-2 rounded-lg border border-slate-100 flex items-center justify-between">
+        <div className="text-2xs text-slate-500 dark:text-slate-400 bg-slate-50/80 px-3 py-2 rounded-lg border border-slate-100 flex items-center justify-between">
           <span>💡 {t('macro.greedyTeam.hoverHint', '各グラフにマウスを重ねるとスキル別の詳細比率を確認できます。')} {scoreMetric === 'coverage'
             ? t('macro.bestPair.combinedLineHintCoverage', '緑の線は、カバー率の計算と同じく最大値結合のまま（正規化し直さない値）です。')
             : t('macro.greedyTeam.combinedLineHintBalance', '緑の線は結合後に正規化し直した値です。')}</span>

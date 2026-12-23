@@ -318,7 +318,7 @@ export default function GradePdfImportModal({
                     <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
                       {t('modal.gradePdf.parsingDesc')}
                     </div>
-                    <p className="text-2xs text-slate-400">
+                    <p className="text-2xs text-slate-500 dark:text-slate-400">
                       {t('modal.gradePdf.parsingSub')}
                     </p>
                   </div>
@@ -350,7 +350,7 @@ export default function GradePdfImportModal({
                   <li>{t('modal.gradePdf.step2')}</li>
                   <li>{t('modal.gradePdf.step3')}</li>
                 </ol>
-                <div className="text-3xs text-slate-400 dark:text-slate-500 pt-1 border-t border-indigo-100/60 dark:border-indigo-900/40">
+                <div className="text-3xs text-slate-500 dark:text-slate-400 pt-1 border-t border-indigo-100/60 dark:border-indigo-900/40">
                   {t('modal.gradePdf.privacyNote')}
                 </div>
               </div>
@@ -476,7 +476,7 @@ export default function GradePdfImportModal({
                             item.matchedCourse.course_name !== item.rawCourseName &&
                             !/^[A-Z0-9-]+$/.test(item.rawCourseName) &&
                             item.rawCourseName.length > 2 && (
-                              <div className="text-3xs text-slate-400">
+                              <div className="text-3xs text-slate-500 dark:text-slate-400">
                                 {t('modal.gradePdf.pdfCourseName')} {item.rawCourseName}
                               </div>
                             )}
@@ -514,7 +514,7 @@ export default function GradePdfImportModal({
         {/* モーダルフッター */}
         <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex items-center justify-between">
           {step === "upload" ? (
-            <div className="text-2xs text-slate-400">
+            <div className="text-2xs text-slate-500 dark:text-slate-400">
               {t('modal.gradePdf.uploadPrompt')}
             </div>
           ) : (

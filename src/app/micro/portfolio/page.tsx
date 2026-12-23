@@ -783,7 +783,7 @@ export default function MicroPortfolioPage() {
                 <Award className="w-4 h-4 text-indigo-600" />
                 <span>{t('micro.portfolio.analysisTitle', 'スキル診断・ギャップ分析')}</span>
               </h2>
-              <span className="text-2xs text-slate-400">{t('micro.portfolio.analysisSubtitle', '現在の履修状況より算出')}</span>
+              <span className="text-2xs text-slate-500 dark:text-slate-400">{t('micro.portfolio.analysisSubtitle', '現在の履修状況より算出')}</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -796,7 +796,7 @@ export default function MicroPortfolioPage() {
                   <span className="text-2xs text-emerald-600 font-semibold">Top {profile.strengths.length}</span>
                 </div>
                 {profile.strengths.length === 0 ? (
-                  <div className="text-2xs text-slate-400 py-3 text-center">{t('micro.portfolio.strengthsEmpty', '科目を追加すると強みが判定されます')}</div>
+                  <div className="text-2xs text-slate-500 dark:text-slate-400 py-3 text-center">{t('micro.portfolio.strengthsEmpty', '科目を追加すると強みが判定されます')}</div>
                 ) : (
                   <div className="space-y-2">
                     {profile.strengths.map((s, idx) => (
@@ -808,7 +808,7 @@ export default function MicroPortfolioPage() {
                           <span className="font-semibold text-slate-800 dark:text-slate-100">
                             {language === 'en' ? s.nameEn || s.nameJa : s.nameJa}
                           </span>
-                          <span className="text-2xs text-slate-400">({s.code})</span>
+                          <span className="text-2xs text-slate-500 dark:text-slate-400">({s.code})</span>
                         </div>
                         <span className="font-bold text-emerald-700 dark:text-emerald-300">
                           +{s.score} pt
@@ -828,7 +828,7 @@ export default function MicroPortfolioPage() {
                   <span className="text-2xs text-rose-600 font-semibold">Top {profile.weaknesses.length}</span>
                 </div>
                 {enrolledCourses.length === 0 ? (
-                  <div className="text-2xs text-slate-400 py-3 text-center">{t('micro.portfolio.weaknessesEmpty', '科目を追加すると不足スキルが判定されます')}</div>
+                  <div className="text-2xs text-slate-500 dark:text-slate-400 py-3 text-center">{t('micro.portfolio.weaknessesEmpty', '科目を追加すると不足スキルが判定されます')}</div>
                 ) : (
                   <div className="space-y-2">
                     {profile.weaknesses.map((s) => (
@@ -840,7 +840,7 @@ export default function MicroPortfolioPage() {
                           <span className="font-semibold text-slate-800 dark:text-slate-100">
                             {language === 'en' ? s.nameEn || s.nameJa : s.nameJa}
                           </span>
-                          <span className="text-2xs text-slate-400">({s.code})</span>
+                          <span className="text-2xs text-slate-500 dark:text-slate-400">({s.code})</span>
                         </div>
                         <span className="font-bold text-rose-600 dark:text-rose-400">
                           {s.score} pt

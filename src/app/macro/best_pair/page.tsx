@@ -677,7 +677,7 @@ function BestPairContent() {
             </div>
             <span className="text-2xs text-slate-500 mt-0.5 block">{coverageDesc}</span>
             {scoreMetric === 'balance' && resolvedCombine === 'mean' && (
-              <span className="text-2xs text-slate-400 mt-0.5 block">{t('macro.metric.coverageAlwaysMax', 'カバー率は常に最大値結合で計算します')}</span>
+              <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">{t('macro.metric.coverageAlwaysMax', 'カバー率は常に最大値結合で計算します')}</span>
             )}
           </div>
 
@@ -689,7 +689,7 @@ function BestPairContent() {
               {(currentPairItem.balance * 100).toFixed(1)}%
             </div>
             <span className="text-2xs text-slate-500 mt-0.5 block">{t('macro.metric.balanceDesc', '結合後の汎用スキルと理想ベクトル（均等）のコサイン類似度')}</span>
-            <span className="text-2xs text-slate-400 mt-0.5 block">
+            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5 block">
               {t('macro.bestPair.balanceChange', '基準の単独 {base}% から {diff}（{method}）')
                 .replace('{base}', (currentPairItem.baseline_balance * 100).toFixed(1))
                 .replace('{diff}', signedPt(currentPairItem.balance_improvement, 1))
@@ -772,7 +772,7 @@ function BestPairContent() {
           <RadarLegend items={legendItems} />
         </div>
 
-        <div className="text-2xs text-slate-400 bg-slate-50/80 px-3 py-2 rounded-lg border border-slate-100 flex items-center justify-between">
+        <div className="text-2xs text-slate-500 dark:text-slate-400 bg-slate-50/80 px-3 py-2 rounded-lg border border-slate-100 flex items-center justify-between">
           <span>💡 {scoreMetric === 'coverage'
             ? t('macro.bestPair.combinedLineHintCoverage', '緑の線は、カバー率の計算と同じく最大値結合のまま（正規化し直さない値）です。')
             : t('macro.bestPair.combinedLineHint', '結合方法「{method}」による合成結果（正規化し直した値）が緑の線で表示されます。').replace('{method}', combineName)}</span>

@@ -225,7 +225,7 @@ export default function AcademicUnitInfoModal() {
                   <Layers className="w-4 h-4 text-orange-500" />
                   {t('modal.unitInfo.siblingTreeTitle').replace('{{faculty}}', facultyName).replace('{{count}}', String(siblingDepartments.length))}
                 </h3>
-                <span className="text-2xs text-slate-400">
+                <span className="text-2xs text-slate-500 dark:text-slate-400">
                   {t('modal.unitInfo.clickToSwitch')}
                 </span>
               </div>

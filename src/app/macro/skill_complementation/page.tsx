@@ -715,7 +715,7 @@ function SkillComplementationContent() {
               mainTitle={`${targetRecord ? formatLabel(targetRecord) : ''} × ${partnerRecord ? formatLabel(partnerRecord) : ''} ${t('macro.complementation.radarTitle', 'スキル補完 レーダーチャート比較')}`}
               filename={`skill_complementation_${targetRecord ? formatLabel(targetRecord) : ''}_${partnerRecord ? formatLabel(partnerRecord) : ''}.png`}
             />
-            <div className="hidden sm:inline-flex text-2xs text-slate-400 bg-slate-50 px-2.5 py-1.5 rounded-md border border-slate-100">
+            <div className="hidden sm:inline-flex text-2xs text-slate-500 dark:text-slate-400 bg-slate-50 px-2.5 py-1.5 rounded-md border border-slate-100">
               💡 {t('charts.radar.hoverGuide', '各点にホバーして詳細比率（%）を確認')}
             </div>
           </div>
@@ -751,7 +751,7 @@ function SkillComplementationContent() {
           <RadarLegend items={legendItems} />
         </div>
 
-        <div className="text-2xs text-slate-400 bg-slate-50/80 px-3 py-2 rounded-lg border border-slate-100 flex items-center justify-between">
+        <div className="text-2xs text-slate-500 dark:text-slate-400 bg-slate-50/80 px-3 py-2 rounded-lg border border-slate-100 flex items-center justify-between">
           <span>💡 {t('macro.complementation.hoverHint', 'チャート上の各点にカーソルを合わせると、詳細なスキル比率（%）が表示されます。')}{approach === 'coverage' && ` ${t('macro.bestPair.combinedLineHintCoverage', '緑の線は、カバー率の計算と同じく最大値結合のまま（正規化し直さない値）です。')}`}</span>
           <span>{t('macro.complementation.approach', '補完アプローチ:')} <strong className="text-slate-600 font-semibold">{approachName}</strong></span>
         </div>
@@ -767,7 +767,7 @@ function SkillComplementationContent() {
             <p className="text-xs text-slate-500">
               {t('macro.complementation.rankingDesc', 'テーブル内の行をクリックすると、上部のレーダーチャートで直接対比できます')}
             </p>
-            <p className="text-2xs text-slate-400 mt-0.5">
+            <p className="text-2xs text-slate-500 dark:text-slate-400 mt-0.5">
               {t('macro.metric.coverage', 'カバー率')}: {coverageDesc}（{t('macro.metric.coverageAlwaysMax', 'カバー率は常に最大値結合で計算します')}）
             </p>
           </div>
