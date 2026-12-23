@@ -92,14 +92,15 @@ export default function SimilarityRanking({
         top: title ? 50 : 30,
         left: '3%',
         right: '10%',
-        bottom: '5%',
+        bottom: 32, // 軸名の分
         containLabel: true,
       },
       xAxis: {
         type: 'value',
         name: metricName,
-        nameLocation: 'end',
-        nameTextStyle: { color: theme.axisName },
+        nameLocation: 'middle', // 右端に置くと、枠が狭いときに切れる
+        nameGap: 28,
+        nameTextStyle: { color: theme.textLabel }, // 省略すると軸線と同じ薄い色になる
         scale: true,
         splitLine: {
           lineStyle: { type: 'dashed', color: theme.gridLine },
