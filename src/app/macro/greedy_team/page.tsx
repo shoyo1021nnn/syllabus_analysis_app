@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import { fetchSkillVectors } from '@/lib/fetchSkillVectors';
 import {
   HierarchyLevel,
   SkillVectorDepartment,
@@ -205,10 +206,7 @@ function GreedyTeamContent() {
 
       try {
         const tableName = `skill_vector_${level}`;
-        const { data, error } = await supabase
-          .from(tableName)
-          .select('*')
-          .order('university_name', { ascending: true });
+        const { data, error } = await fetchSkillVectors(level);
 
         if (error) {
           console.error(`Failed to fetch from ${tableName}:`, error);

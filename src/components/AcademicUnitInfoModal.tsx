@@ -17,7 +17,7 @@ import {
 import { useAcademicUnitModal } from '@/context/AcademicUnitModalContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { KNOWLEDGE_SKILLS, GENERAL_SKILLS } from '@/lib/vectorUtils';
-import { canOpenInAnalysis } from '@/lib/excludedUnits';
+import { canOpenInAnalysis, EXCLUDED_FACULTIES } from '@/lib/excludedUnits';
 import { toSkillRatios } from '@/lib/skillRatio';
 
 export default function AcademicUnitInfoModal() {
@@ -157,6 +157,9 @@ export default function AcademicUnitInfoModal() {
                   {subjectCount !== undefined ? `${subjectCount.toLocaleString()}` : '—'}
                   <span className="text-xs font-medium text-slate-500 ml-1">{t('modal.unitInfo.coursesUnit')}</span>
                 </div>
+                {!facultyName && !departmentName && EXCLUDED_FACULTIES[universityName] && (
+                  <div className="text-2xs text-slate-600 dark:text-slate-300">{t('modal.unitInfo.analysisScopeNote')}</div>
+                )}
               </div>
             </div>
 

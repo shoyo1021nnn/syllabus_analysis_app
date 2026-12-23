@@ -611,6 +611,7 @@ export const ja = {
     openUnivOfficial: "大学公式WEBサイトを開く",
     unregisteredUrl: "公式WEBサイト未登録",
     totalCourses: "総開講科目数",
+    analysisScopeNote: "総開講科目数は、共通科目・資格課程などを含みます。比較・補完の画面では、これらを除いた学部（{{count}} 科目）から大学の値を計算しています。",
     facultiesCount: "学部数",
     departmentsTotal: "学科総数",
     officialUrlStatus: "公式URL状況",
@@ -651,6 +652,7 @@ export const ja = {
     unitInfo: {
       close: "閉じる",
       subjectsCount: "開講科目数",
+      analysisScopeNote: "共通科目・資格課程などを除く",
       coursesUnit: "科目",
       categoryLevel: "区分・組織階層",
       levelDepartment: "学科単位",
