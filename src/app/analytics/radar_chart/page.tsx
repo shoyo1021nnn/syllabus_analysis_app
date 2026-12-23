@@ -640,7 +640,7 @@ function RadarChartContent() {
             )}
 
             <div className="flex-1 flex flex-col">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
                 <span className="text-xs font-bold text-teal-800 flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
                   {t('analytics.radar.primaryTarget', '基準対象 (青緑)')}
@@ -700,7 +700,7 @@ function RadarChartContent() {
                 )}
 
                 <div className="flex-1 flex flex-col">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
                     <span className="text-xs font-bold text-orange-800 flex items-center gap-1.5">
                       <span className="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
                       {t('analytics.radar.compareTarget', '比較対象 (橙)')}

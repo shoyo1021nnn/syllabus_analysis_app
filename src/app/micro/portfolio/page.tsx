@@ -543,7 +543,7 @@ export default function MicroPortfolioPage() {
                             {/* 担当教員 ＆ 開講情報 */}
                             <div className="flex items-center gap-2 text-2xs text-slate-500 mt-1 flex-wrap">
                               {course.instructor ? (
-                                <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400">
+                                <span className="inline-flex items-center gap-1 min-w-0 text-slate-600 dark:text-slate-400">
                                   <User className="w-3 h-3 text-slate-400 shrink-0" />
                                   <span className="truncate max-w-[150px]" title={course.instructor.replace(/\n+/g, ', ')}>
                                     {course.instructor.replace(/\n+/g, ', ')}
@@ -642,7 +642,7 @@ export default function MicroPortfolioPage() {
                       </div>
                       <div className="flex items-center gap-2 text-2xs text-slate-500 mt-1 flex-wrap">
                         {item.course.instructor && (
-                          <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400">
+                          <span className="inline-flex items-center gap-1 min-w-0 text-slate-600 dark:text-slate-400">
                             <User className="w-3 h-3 text-slate-400 shrink-0" />
                             <span className="truncate max-w-[130px]" title={item.course.instructor.replace(/\n+/g, ', ')}>
                               {item.course.instructor.replace(/\n+/g, ', ')}
