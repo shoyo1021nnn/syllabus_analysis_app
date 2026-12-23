@@ -79,7 +79,7 @@ src/
                     courseCandidates.ts（推薦候補の全件取得）, chatGuard.ts（/api/chat の検証・レート制限）, dbError.ts,
                     univFilter.ts（大学フィルター）, enrolledCoursesStore.ts（履修リストの共通ストア）,
                     recordFields.ts（階層混在レコードの列アクセス）, postgrestFilter.ts（.or() のエスケープ）,
-                    excludedUnits.ts（学部の単位で除く科目群）, chartTheme.ts（グラフの文字・罫線の色。OS のダーク設定で切り替える）,
+                    excludedUnits.ts（分析の対象にしない学科・学部）, chartTheme.ts（グラフの文字・罫線の色。OS のダーク設定で切り替える）,
                     radarLabels.ts（画面のレーダーの軸名の折り返しと半径。PNG の保存では使わない）
   lib/__tests__/    vectorUtils.ts の自動テスト（機能ごとに分割。共通の架空データは helpers.ts）
   locales/          ja.ts, en.ts
@@ -105,6 +105,7 @@ docs/               nginx-rate-limit.md（学内 VM の Nginx limit_req 設定�
 - **貪欲法**（`runMacroGreedyTeamBuild`）：既定は目標モード（目標 90%、選択肢 85 / 90 / 93 / 95%）で、人数指定モード（2〜6）もある。カバー率のときの終了条件は `coverage_metrics.py` の `greedy` と同じで、0.999 以上、目標に到達、追加が 10、改善がない（最良の候補でもカバー率が上がらない）。バランス度のときは `runGreedyTeamBuild` をそのまま使う（目標モードの追加の上限は従来どおり 8）。終了の理由（`stopReason`）を画面に表示する。大学の単位では全大学が 90% に届かず「改善がない」で止まる。
 - **カバー率の同点の規則**（`coverageTieOrder`。`coverage_metrics.py` の `tie_rule_order` と同じ）：カバー率は不足を埋めきると頭打ちになり同点が多く出るので、行の順序に左右されない規則で選ぶ。カバー率の差が 1e-12 以下なら同点とし、結合後のバランス度 `cos(comb_B, I_B)` が高い方、それでも同じ（差が 1e-12 以下）なら表示名「【大学名】 学科名」の文字コード順で小さい方（`<` で比べる。`localeCompare` は使わない）。差が 1e-12 以下の値が隣り合って連なるときは、まとめて 1 つの同点の組にする。適用するのは `runMacroGreedyTeamBuild` と `calculateMacroPairs` のカバー率のときと、スキル補完の `coverage` アプローチだけ。バランス度の計算（`runGreedyTeamBuild`、`calculateBestPairs`）とスキル補完のほかのアプローチは、従来どおり先に見つけた候補が上になる。
 - **学部の除外**：学部の単位では、`src/lib/excludedUnits.ts` の `EXCLUDED_FACULTIES`（分析用 `config.EXCLUDED_FACULTIES` と同じ。青山学院大学 青山スタンダード科目）を、マクロ支援の 3 ページ、類似度ランキング、レーダー比較の基準・候補から除く。クラスタリングは事前計算のデータなので変えない。
+- **学科の除外**：学科の単位では、同じファイルの `EXCLUDED_DEPARTMENTS`（分析用 `analysis_settings.EXCLUDED_CLUSTERING_DEPARTMENTS` と同じ10件。全学・学部共通の科目、教育センター、資格課程と、九州大学の旧学科）を、上と同じ5ページの基準・候補から除き、クラスタリングと同じ133学科にそろえる。大学ディレクトリには残し、分析画面へのリンクの代わりに対象外の説明を出す（`canOpenInAnalysis`）。
 - ミクロ支援の個人プロファイルは、履修科目ベクトルの単純合計（案 B）。履修リストは localStorage（キー `syllabus_enrolled_courses`）に保存し、DB には書き込まない。読み書きは必ず `src/lib/enrolledCoursesStore.ts` の `useEnrolledCourses()` を通す（各ページで localStorage を直接読まない）。
 - 弱みスキルは `calculatePersonalSkillProfile` の昇順ソートの下位 4 件（同点はスキル定義順で先頭が残る）。推薦画面はこの選び方を変えず、境界と同点で表示外のスキルがあれば注記と一覧を表示するだけにしている。履修 0 件のときは推薦を計算せず、ポートフォリオへの案内を出す。
 - 科目推薦の候補は `src/lib/courseCandidates.ts` が `.order('id').range()` の 1,000 件単位ページングで、フィルタ条件に合う全件（学部「すべて」で約 5,900 件）を取得し、条件ごとにモジュールスコープでキャッシュする。`.limit()` で件数を絞らないこと（評価対象が欠ける）。

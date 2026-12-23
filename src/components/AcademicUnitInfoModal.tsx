@@ -17,6 +17,7 @@ import {
 import { useAcademicUnitModal } from '@/context/AcademicUnitModalContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { KNOWLEDGE_SKILLS, GENERAL_SKILLS } from '@/lib/vectorUtils';
+import { canOpenInAnalysis } from '@/lib/excludedUnits';
 
 export default function AcademicUnitInfoModal() {
   const { language, t } = useLanguage();
@@ -328,23 +329,29 @@ export default function AcademicUnitInfoModal() {
 
           {/* クイックアクション導線 */}
           <div className="pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
-            <Link
-              href={`/analytics/radar_chart?primaryUniv=${encodeURIComponent(universityName)}&primaryDept=${encodeURIComponent(departmentName || facultyName || '')}`}
-              onClick={closeUnitInfo}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300 dark:hover:bg-teal-900 transition border border-teal-200 dark:border-teal-800"
-            >
-              <Radar className="w-3.5 h-3.5" />
-              <span>{t('modal.unitInfo.viewRadar')}</span>
-            </Link>
+            {canOpenInAnalysis(universityName, facultyName, departmentName) ? (
+              <>
+                <Link
+                  href={`/analytics/radar_chart?primaryUniv=${encodeURIComponent(universityName)}&primaryDept=${encodeURIComponent(departmentName || facultyName || '')}`}
+                  onClick={closeUnitInfo}
+                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300 dark:hover:bg-teal-900 transition border border-teal-200 dark:border-teal-800"
+                >
+                  <Radar className="w-3.5 h-3.5" />
+                  <span>{t('modal.unitInfo.viewRadar')}</span>
+                </Link>
 
-            <Link
-              href={`/analytics/similarity?primaryUniv=${encodeURIComponent(universityName)}&primaryDept=${encodeURIComponent(departmentName || facultyName || '')}`}
-              onClick={closeUnitInfo}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition border border-slate-200 dark:border-slate-700"
-            >
-              <GitCompare className="w-3.5 h-3.5" />
-              <span>{t('modal.unitInfo.findSimilar')}</span>
-            </Link>
+                <Link
+                  href={`/analytics/similarity?primaryUniv=${encodeURIComponent(universityName)}&primaryDept=${encodeURIComponent(departmentName || facultyName || '')}`}
+                  onClick={closeUnitInfo}
+                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition border border-slate-200 dark:border-slate-700"
+                >
+                  <GitCompare className="w-3.5 h-3.5" />
+                  <span>{t('modal.unitInfo.findSimilar')}</span>
+                </Link>
+              </>
+            ) : (
+              <span className="text-2xs text-slate-500 dark:text-slate-400">{t('common.notAnalysisTarget')}</span>
+            )}
 
             <button
               type="button"

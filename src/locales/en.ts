@@ -40,6 +40,7 @@ export const en = {
     copy: "Copy",
     copied: "Copied",
     clearFilter: "Clear filter",
+    notAnalysisTarget: "Not included in department-level comparison or complementation: this is not a current department (e.g., common courses, certificate programs, or a former department)",
     noUniversityFound: "No matching universities found",
   },
   dbError: {
