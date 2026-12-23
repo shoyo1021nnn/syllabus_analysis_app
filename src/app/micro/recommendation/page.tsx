@@ -645,7 +645,7 @@ export default function MicroRecommendationPage() {
                 <div className="text-center text-2xs font-bold text-indigo-700 dark:text-indigo-300 mb-1">
                   {t('charts.radar.specializedSkills')}
                 </div>
-                <div className="h-64">
+                <div className="h-[380px]">
                   <RadarChart
                     indicators={indicatorsKnowledge}
                     seriesData={seriesKnowledge}
@@ -659,7 +659,7 @@ export default function MicroRecommendationPage() {
                 <div className="text-center text-2xs font-bold text-blue-700 dark:text-blue-300 mb-1">
                   {t('charts.radar.genericSkills')}
                 </div>
-                <div className="h-64">
+                <div className="h-[380px]">
                   <RadarChart
                     indicators={indicatorsGeneral}
                     seriesData={seriesGeneral}

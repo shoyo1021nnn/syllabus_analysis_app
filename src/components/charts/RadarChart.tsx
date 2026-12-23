@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Camera, Check, Loader2, ZoomIn, ZoomOut, RotateCcw, Maximize2, X } from 'lucide-react';
 import { RadarIndicator } from '@/lib/vectorUtils';
 import { useLanguage } from '@/context/LanguageContext';
 import { exportRadarChartToPng } from '@/lib/chartExportUtils';
 import { useChartTheme } from '@/lib/chartTheme';
+import { layoutRadarLabels, RADAR_NAME_GAP } from '@/lib/radarLabels';
 
 const ReactECharts = dynamic(() => import('echarts-for-react'), { ssr: false });
 
@@ -26,6 +27,60 @@ interface RadarChartProps {
 }
 
 const DEFAULT_COLORS = ['#3b82f6', '#f43f5e', '#10b981', '#f59e0b', '#8b5cf6'];
+
+interface RadarOption {
+  radar: { indicator: RadarIndicator[]; axisName: Record<string, unknown> } & Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+interface RadarCanvasProps {
+  option: RadarOption;
+  height: string | number;
+  /** 枠の短い辺の半分に対する半径の比 */
+  radiusRatio: number;
+  fontSize: number;
+  lineHeight: number;
+}
+
+/** 枠の大きさを測り、軸名が切れないように折り返して描く */
+function RadarCanvas({ option, height, radiusRatio, fontSize, lineHeight }: RadarCanvasProps) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry.contentRect.width);
+      const height = Math.round(entry.contentRect.height);
+      setSize((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
+    });
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
+
+  const sizedOption = useMemo(() => {
+    const { indicator, axisName } = option.radar;
+    const radar = {
+      ...option.radar,
+      radius: `${radiusRatio * 100}%` as string | number,
+      axisNameGap: RADAR_NAME_GAP,
+      axisName: { ...axisName, fontSize, lineHeight },
+    };
+    if (size.width > 0 && size.height > 0) {
+      const layout = layoutRadarLabels({ names: indicator.map((ind) => ind.name), ...size, radiusRatio, fontSize, lineHeight });
+      radar.indicator = indicator.map((ind, idx) => ({ ...ind, name: layout.names[idx] }));
+      radar.radius = layout.radius;
+    }
+    return { ...option, radar };
+  }, [option, size, radiusRatio, fontSize, lineHeight]);
+
+  return (
+    <div ref={frameRef} style={{ height, width: '100%' }}>
+      <ReactECharts option={sizedOption} style={{ height: '100%', width: '100%' }} opts={{ renderer: 'canvas' }} />
+    </div>
+  );
+}
 
 export default function RadarChart({
   indicators,
@@ -146,15 +201,11 @@ export default function RadarChart({
             ? (isMultiSeries ? '42%' : '48%')
             : '50%',
         ],
-        radius: showLegend ? (isMultiSeries ? '42%' : '48%') : '54%',
         splitNumber: 4,
         shape: 'polygon',
         axisName: {
           color: theme.textLabel,
-          fontSize: 10,
           fontWeight: 500,
-          lineHeight: 13,
-          formatter: (value: string) => value,
         },
         splitArea: {
           areaStyle: {
@@ -304,10 +355,12 @@ export default function RadarChart({
 
       {/* チャート本体 */}
       <div className="flex-1 w-full min-h-0">
-        <ReactECharts
+        <RadarCanvas
           option={option}
-          style={{ height: height, width: '100%' }}
-          opts={{ renderer: 'canvas' }}
+          height={height}
+          radiusRatio={showLegend ? (seriesData.length >= 3 ? 0.42 : 0.48) : 0.54}
+          fontSize={10}
+          lineHeight={13}
         />
       </div>
 
@@ -383,22 +436,7 @@ export default function RadarChart({
 
             {/* モーダルボディ (特大チャート) */}
             <div className="flex-1 w-full min-h-0 pt-4">
-              <ReactECharts
-                option={{
-                  ...option,
-                  radar: {
-                    ...option.radar,
-                    radius: '62%',
-                    axisName: {
-                      ...option.radar.axisName,
-                      fontSize: 12,
-                      lineHeight: 16,
-                    },
-                  },
-                }}
-                style={{ height: '100%', width: '100%' }}
-                opts={{ renderer: 'canvas' }}
-              />
+              <RadarCanvas option={option} height="100%" radiusRatio={0.62} fontSize={12} lineHeight={16} />
             </div>
           </div>
         </div>
