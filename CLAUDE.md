@@ -21,7 +21,7 @@ npm test        # 計算部分の自動テスト（Vitest。1回実行して終�
 
 変更後は最低限 `npm test`、`npm run lint`（0 errors / 0 warnings を維持）、`npm run build` を実行する。
 
-- テストの対象は `src/lib/vectorUtils.ts` の計算だけ（`src/lib/__tests__/`）。画面、`/api/chat`、PDF 取り込みのテストはない。Supabase と OpenAI には接続せず、`.env.local` も読まない。
+- テストの対象は `src/lib/vectorUtils.ts` の計算と、`src/lib/universityVectors.ts` の大学の値だけ（`src/lib/__tests__/`）。画面、`/api/chat`、PDF 取り込みのテストはない。Supabase と OpenAI には接続せず、`.env.local` も読まない。
 - テストが失敗したときは、期待値を今の出力に合わせて直さない。期待値は手計算か下の「計算ロジックの要点」から求めたもので、失敗は計算が変わったことを示す。
 - Windows で全テストが `Cannot read properties of undefined (reading 'config')` で失敗するときは、作業フォルダのドライブ文字が小文字（`c:\`）になっている。`cd C:\...` と大文字で開き直して実行する（Vitest が2つのパスで読み込まれるため）。
 
@@ -79,9 +79,9 @@ src/
                     courseCandidates.ts（推薦候補の全件取得）, chatGuard.ts（/api/chat の検証・レート制限）, dbError.ts,
                     univFilter.ts（大学フィルター）, enrolledCoursesStore.ts（履修リストの共通ストア）,
                     recordFields.ts（階層混在レコードの列アクセス）, postgrestFilter.ts（.or() のエスケープ）,
-                    excludedUnits.ts（分析の対象にしない学科・学部）, skillRatio.ts（表示用の構成比 %）, chartTheme.ts（グラフの文字・罫線の色。OS のダーク設定で切り替える）,
+                    excludedUnits.ts（分析の対象にしない学科・学部）, fetchSkillVectors.ts（分析5ページの読み込み）, universityVectors.ts（大学の値の計算）, skillRatio.ts（表示用の構成比 %）, chartTheme.ts（グラフの文字・罫線の色。OS のダーク設定で切り替える）,
                     radarLabels.ts（画面のレーダーの軸名の折り返しと半径。PNG の保存では使わない）
-  lib/__tests__/    vectorUtils.ts の自動テスト（機能ごとに分割。共通の架空データは helpers.ts）
+  lib/__tests__/    vectorUtils.ts と universityVectors.ts の自動テスト（機能ごとに分割。共通の架空データは helpers.ts）
   locales/          ja.ts, en.ts
   types/            database.ts（DB 型）, actions.ts（AI アクション型）
 docs/               nginx-rate-limit.md（学内 VM の Nginx limit_req 設定例）
@@ -104,7 +104,8 @@ docs/               nginx-rate-limit.md（学内 VM の Nginx limit_req 設定�
 - **ベスト・ペアと貪欲法の評価指標**：カバー率（既定。最大値結合に固定）とバランス度（汎用 12 軸で、今までのコサイン類似度による理想との近さ。最大値・平均値を選べる）。対象スキルの選択はなく、スコアは汎用 12 軸で計算する。バランス度のときも、表示するカバー率は常に最大値結合で計算する。専門の近さ（`sim_a` = cos(基準の A, 結合後の A)、結合後の A は常に最大値）は表示だけで順位には使わない。スキル補完にはアプローチ `coverage` と表のカバー率の列がある。
 - **貪欲法**（`runMacroGreedyTeamBuild`）：既定は目標モード（目標 90%、選択肢 85 / 90 / 93 / 95%）で、人数指定モード（2〜6）もある。カバー率のときの終了条件は `coverage_metrics.py` の `greedy` と同じで、0.999 以上、目標に到達、追加が 10、改善がない（最良の候補でもカバー率が上がらない）。バランス度のときは `runGreedyTeamBuild` をそのまま使う（目標モードの追加の上限は従来どおり 8）。終了の理由（`stopReason`）を画面に表示する。大学の単位では全大学が、学部の単位では 48 学部のうち 23 学部が 90% に届かず「改善がない」で止まる。
 - **カバー率の同点の規則**（`coverageTieOrder`。`coverage_metrics.py` の `tie_rule_order` と同じ）：カバー率は不足を埋めきると頭打ちになり同点が多く出るので、行の順序に左右されない規則で選ぶ。カバー率の差が 1e-12 以下なら同点とし、結合後のバランス度 `cos(comb_B, I_B)` が高い方、それでも同じ（差が 1e-12 以下）なら表示名「【大学名】 学科名」の文字コード順で小さい方（`<` で比べる。`localeCompare` は使わない）。差が 1e-12 以下の値が隣り合って連なるときは、まとめて 1 つの同点の組にする。適用するのは `runMacroGreedyTeamBuild` と `calculateMacroPairs` のカバー率のときと、スキル補完の `coverage` アプローチだけ。バランス度の計算（`runGreedyTeamBuild`、`calculateBestPairs`）とスキル補完のほかのアプローチは、従来どおり先に見つけた候補が上になる。
-- **学部の除外**：学部の単位では、`src/lib/excludedUnits.ts` の `EXCLUDED_FACULTIES`（分析用 `analysis_settings.NON_DEGREE_FACULTIES` と同じ7件。全学共通の科目、教育センター、資格課程。分析用の同名の `EXCLUDED_FACULTIES` は青山スタンダード科目だけなので注意）を、マクロ支援の 3 ページ、類似度ランキング、レーダー比較の基準・候補から除き、卒論と同じ48学部にそろえる。大学の単位の値（DB の `skill_vector_university`）は変えていないので、これらの科目を含む平均のまま。クラスタリングは事前計算のデータなので変えない。
+- **学部の除外**：学部の単位では、`src/lib/excludedUnits.ts` の `EXCLUDED_FACULTIES`（分析用 `analysis_settings.NON_DEGREE_FACULTIES` と同じ7件。全学共通の科目、教育センター、資格課程。分析用の同名の `EXCLUDED_FACULTIES` は青山スタンダード科目だけなので注意）を、マクロ支援の 3 ページ、類似度ランキング、レーダー比較の基準・候補から除き、卒論と同じ48学部にそろえる。クラスタリングは事前計算のデータなので変えない。
+- **大学の値**：大学の単位では、上と同じ5ページで DB の `skill_vector_university` のベクトルと科目数を使わず、`src/lib/universityVectors.ts` の `buildUniversityVectors` が上の48学部から計算し直す（正規化前の値の、科目数で重みを付けない単純平均。科目数は合計）。卒論の大学の分析（分析用 `university_configuration.py`）と同じ値にするため。DB の大学の表は資格課程などを含む平均のままで、分析用の Notebook と大学ディレクトリの総開講科目数が使う。5ページの読み込みは必ず `src/lib/fetchSkillVectors.ts` を通す（ページから直接 `skill_vector_*` を読まない）
 - **学科の除外**：学科の単位では、同じファイルの `EXCLUDED_DEPARTMENTS`（分析用 `analysis_settings.EXCLUDED_CLUSTERING_DEPARTMENTS` と同じ10件。全学・学部共通の科目、教育センター、資格課程と、九州大学の旧学科）を、上と同じ5ページの基準・候補から除き、クラスタリングと同じ133学科にそろえる。大学ディレクトリには残し、分析画面へのリンクの代わりに対象外の説明を出す（`canOpenInAnalysis`）。
 - ミクロ支援の個人プロファイルは、履修科目ベクトルの単純合計（案 B）。履修リストは localStorage（キー `syllabus_enrolled_courses`）に保存し、DB には書き込まない。読み書きは必ず `src/lib/enrolledCoursesStore.ts` の `useEnrolledCourses()` を通す（各ページで localStorage を直接読まない）。
 - 弱みスキルは `calculatePersonalSkillProfile` の昇順ソートの下位 4 件（同点はスキル定義順で先頭が残る）。推薦画面はこの選び方を変えず、境界と同点で表示外のスキルがあれば注記と一覧を表示するだけにしている。履修 0 件のときは推薦を計算せず、ポートフォリオへの案内を出す。

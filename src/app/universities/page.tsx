@@ -29,6 +29,7 @@ import { SearchableSelect } from '@/components/SearchableSelect';
 import DatabaseErrorBanner from '@/components/DatabaseErrorBanner';
 import { DbErrorInfo, errorDetail } from '@/lib/dbError';
 import { canOpenInAnalysis } from '@/lib/excludedUnits';
+import { facultiesForUniversity } from '@/lib/universityVectors';
 import { toSkillRatios } from '@/lib/skillRatio';
 
 // フォールバック用のダミーデータ（万一Supabase接続不可時の安全策）
@@ -208,6 +209,12 @@ export default function UniversitiesPage() {
     if (!selectedUnivName) return [];
     return faculties.filter((f) => f.university_name === selectedUnivName);
   }, [faculties, selectedUnivName]);
+
+  // 比較・補完の画面で、大学の値の計算に使う学部（資格課程などを除く）
+  const analysisFaculties = useMemo(
+    () => facultiesForUniversity(selectedUnivName, currentFaculties),
+    [selectedUnivName, currentFaculties]
+  );
 
   // 現在選択されている学部のレコード
   const currentFac = useMemo(() => {
@@ -502,6 +509,15 @@ export default function UniversitiesPage() {
                 </div>
               </div>
             </div>
+
+            {analysisFaculties.length > 0 && analysisFaculties.length < currentFaculties.length && (
+              <p className="text-2xs text-slate-600 dark:text-slate-300">
+                {t('universities.analysisScopeNote').replace(
+                  '{{count}}',
+                  analysisFaculties.reduce((acc, f) => acc + f.subject_count, 0).toLocaleString()
+                )}
+              </p>
+            )}
           </div>
         )}
       </section>

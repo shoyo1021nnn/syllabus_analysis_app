@@ -611,6 +611,7 @@ export const en = {
     openUnivOfficial: "Open University Official Website",
     unregisteredUrl: "Website not registered",
     totalCourses: "Total Offered Courses",
+    analysisScopeNote: "The total includes common courses and certificate programs. The comparison and complementation pages exclude them and calculate university values from the remaining faculties ({{count}} courses).",
     facultiesCount: "Faculties",
     departmentsTotal: "Total Departments",
     officialUrlStatus: "Official URL Status",
@@ -651,6 +652,7 @@ export const en = {
     unitInfo: {
       close: "Close",
       subjectsCount: "Offered Courses",
+      analysisScopeNote: "Excluding common courses and certificate programs",
       coursesUnit: "courses",
       categoryLevel: "Unit Level",
       levelDepartment: "Department",
