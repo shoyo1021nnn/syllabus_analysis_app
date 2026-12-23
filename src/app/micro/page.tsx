@@ -95,7 +95,7 @@ export default function MicroIndexPage() {
           <div className="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60">
             <div className="text-xs font-medium text-indigo-700 dark:text-indigo-300">{t('micro.hub.enrolledCountLabel', '登録済み科目数')}</div>
             <div className="text-2xl font-black text-indigo-950 dark:text-white mt-1">
-              {enrolledCourses.length} <span className="text-xs font-normal text-slate-500">{t('common.subjectCount', '科目')}</span>
+              {enrolledCourses.length} <span className="text-xs font-normal text-slate-500">{t('common.subjectsUnit', '科目')}</span>
             </div>
           </div>
 
