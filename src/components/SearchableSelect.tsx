@@ -229,7 +229,7 @@ export function SearchableSelect({
             }}
           />
           <div
-            className={`absolute left-0 right-0 z-40 mt-1 bg-white border ${theme.border} rounded-xl shadow-lg overflow-hidden animate-in fade-in-0 zoom-in-95 duration-100`}
+            className={`absolute left-0 right-0 z-40 mt-1 bg-white border ${theme.border} rounded-xl shadow-lg overflow-hidden`}
           >
           {/* 検索入力フィールド */}
           <div className="p-2 border-b border-slate-100 bg-slate-50/70">
@@ -242,7 +242,7 @@ export function SearchableSelect({
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={effectivePlaceholder}
-                className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-md text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1.5 focus:ring-blue-500"
+                className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-md text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>

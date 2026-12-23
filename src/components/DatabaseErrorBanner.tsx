@@ -34,7 +34,7 @@ export default function DatabaseErrorBanner({
             <h4 className="font-bold text-sm text-red-900 dark:text-red-100">
               {t('dbError.title', 'データベース（Supabase）接続エラー')}
             </h4>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-150 text-red-700 dark:bg-red-900/80 dark:text-red-300 border border-red-300 dark:border-red-700">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-900/80 dark:text-red-300 border border-red-300 dark:border-red-700">
               <Database className="w-3 h-3" />
               <span>{t('dbError.badge', '接続失敗')}</span>
             </span>

@@ -361,7 +361,7 @@ export default function MicroPortfolioPage() {
               <div className="min-w-0">
                 <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <span>{t('micro.portfolio.importPdfBanner', '成績照会PDFから一括インポート')}</span>
-                  <span className="px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-3xs">
+                  <span className="px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-3xs">
                     {t('micro.portfolio.autoDetect', '自動検知')}
                   </span>
                 </div>

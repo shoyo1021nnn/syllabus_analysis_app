@@ -314,11 +314,11 @@ export default function RadarChart({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8 animate-in fade-in-0 duration-200"
+          className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
           onClick={() => setIsFullscreen(false)}
         >
           <div
-            className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-5xl h-[88vh] flex flex-col relative border border-slate-200 animate-in zoom-in-95 duration-200"
+            className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-5xl h-[88vh] flex flex-col relative border border-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
             {/* モーダルヘッダー */}

@@ -346,7 +346,7 @@ export default function ClusteringPage() {
 
       {/* 選択ノード詳細カード */}
       {selectedPoint && (
-        <div className="p-4 bg-white rounded-xl border-2 border-teal-300 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <div className="p-4 bg-white rounded-xl border-2 border-teal-300 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center space-x-2">

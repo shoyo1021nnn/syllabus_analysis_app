@@ -433,14 +433,14 @@ export default function GradePdfImportModal({
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {/* 講義コード */}
                             {item.courseCode && (
-                              <span className="font-mono text-2xs px-1.5 py-0.2 rounded bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-semibold">
+                              <span className="font-mono text-2xs px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-semibold">
                                 #{item.courseCode}
                               </span>
                             )}
 
                             {/* 評価バッジ */}
                             <span
-                              className={`text-2xs px-1.5 py-0.2 rounded font-bold ${
+                              className={`text-2xs px-1.5 py-0.5 rounded font-bold ${
                                 item.isPassed
                                   ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                                   : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
@@ -456,11 +456,11 @@ export default function GradePdfImportModal({
 
                             {/* 照合ステータスバッジ */}
                             {item.matchedCourse ? (
-                              <span className="text-3xs px-1.5 py-0.2 rounded bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 font-medium">
+                              <span className="text-3xs px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 font-medium">
                                 {item.matchStatus === "exact" ? t('modal.gradePdf.syllabusMatchedExact') : t('modal.gradePdf.syllabusMatchedApprox')}
                               </span>
                             ) : (
-                              <span className="text-3xs px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 font-medium">
+                              <span className="text-3xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 font-medium">
                                 {t('modal.gradePdf.pastYearCourse')}
                               </span>
                             )}

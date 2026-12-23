@@ -833,7 +833,7 @@ function GreedyTeamContent() {
                     : 'bg-slate-50 text-slate-700 border-slate-200'
                 }`}
               >
-                <span className="text-2xs px-1.5 py-0.2 rounded-full bg-white font-bold border border-slate-200">
+                <span className="text-2xs px-1.5 py-0.5 rounded-full bg-white font-bold border border-slate-200">
                   {index === 0 ? t('macro.greedyTeam.initialOrigin', '起点') : `#${index + 1}`}
                 </span>
                 <span>{member.label}</span>
