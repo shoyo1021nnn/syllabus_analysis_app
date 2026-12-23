@@ -79,7 +79,7 @@ src/
                     courseCandidates.ts（推薦候補の全件取得）, chatGuard.ts（/api/chat の検証・レート制限）, dbError.ts,
                     univFilter.ts（大学フィルター）, enrolledCoursesStore.ts（履修リストの共通ストア）,
                     recordFields.ts（階層混在レコードの列アクセス）, postgrestFilter.ts（.or() のエスケープ）,
-                    excludedUnits.ts（分析の対象にしない学科・学部）, chartTheme.ts（グラフの文字・罫線の色。OS のダーク設定で切り替える）,
+                    excludedUnits.ts（分析の対象にしない学科・学部）, skillRatio.ts（表示用の構成比 %）, chartTheme.ts（グラフの文字・罫線の色。OS のダーク設定で切り替える）,
                     radarLabels.ts（画面のレーダーの軸名の折り返しと半径。PNG の保存では使わない）
   lib/__tests__/    vectorUtils.ts の自動テスト（機能ごとに分割。共通の架空データは helpers.ts）
   locales/          ja.ts, en.ts
