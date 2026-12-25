@@ -2,8 +2,6 @@
 
 import { useEffect, useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { isSupabaseConfigured } from '@/lib/supabase';
-import { fetchSkillVectors } from '@/lib/fetchSkillVectors';
 import { 
   HierarchyLevel, 
   SkillVectorDepartment, 
@@ -21,7 +19,7 @@ import DualChartExportButton from '@/components/charts/DualChartExportButton';
 import RadarLegend, { RadarLegendItem } from '@/components/charts/RadarLegend';
 import BackButton from '@/components/BackButton';
 import DatabaseErrorBanner from '@/components/DatabaseErrorBanner';
-import { DbErrorInfo, errorDetail } from '@/lib/dbError';
+import { useAnalysisUnits } from '@/lib/useAnalysisUnits';
 import { useAnalyticsContext } from '@/context/AnalyticsContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { 
@@ -31,10 +29,9 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { SearchableSelect } from '@/components/SearchableSelect';
-import { ALL_UNIVERSITIES, UnivFilterValue, filterByUniversity, filterForTarget, keepOrFirstId, univSelectProps } from '@/lib/univFilter';
+import { univSelectProps } from '@/lib/univFilter';
 import AcademicUnitInfoButton from '@/components/AcademicUnitInfoButton';
 import { getDepartmentName, getFacultyName } from '@/lib/recordFields';
-import { dropExcludedUnits } from '@/lib/excludedUnits';
 import { largestSkillDifferences, toSkillRatios } from '@/lib/skillRatio';
 
 // Supabaseデータ未投入時のリアルなフォールバックサンプルデータ
@@ -118,174 +115,29 @@ function RadarChartContent() {
   const { language, t } = useLanguage();
   const allUnivLabel = t('common.allUniversities', '全ての大学');
 
-  const [level, setLevel] = useState<HierarchyLevel>('department');
-  const [dataList, setDataList] = useState<SkillVectorRecord[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [, setIsUsingMock] = useState<boolean>(false);
-  const [dbError, setDbError] = useState<DbErrorInfo | null>(null);
-
-  // 対象1 (基準) & 対象2 (比較) の選択ID
-  const [primaryId, setPrimaryId] = useState<string>('');
-  const [isCompareEnabled, setIsCompareEnabled] = useState<boolean>(true);
-  const [compareId, setCompareId] = useState<string>('');
-
-  // 大学フィルター (基準・比較それぞれ)。値は ALL_UNIVERSITIES か大学名（表示ラベルは持たない）
-  const [primaryUnivFilter, setPrimaryUnivFilter] = useState<UnivFilterValue>(ALL_UNIVERSITIES);
-  const [compareUnivFilter, setCompareUnivFilter] = useState<UnivFilterValue>(ALL_UNIVERSITIES);
+  const {
+    level, changeLevel, dataList, isLoading, dbError, universityNames,
+    primary, compare, isCompareEnabled, setIsCompareEnabled,
+  } = useAnalysisUnits({
+    mockData: MOCK_DEPARTMENTS,
+    primary: { id: queryPrimaryId, dept: queryPrimaryDept || queryDept, univ: queryPrimaryUniv || queryUniv },
+    compare: { id: queryCompareId, dept: queryCompareDept, univ: queryCompareUniv },
+  });
+  // 対象1 (基準) & 対象2 (比較)
+  const {
+    id: primaryId, setId: setPrimaryId, univFilter: primaryUnivFilter,
+    setUnivFilter: handlePrimaryUnivFilterChange, options: filteredPrimaryList,
+  } = primary;
+  const {
+    id: compareId, setId: setCompareId, univFilter: compareUnivFilter,
+    setUnivFilter: handleCompareUnivFilterChange, options: filteredCompareList,
+  } = compare;
 
   // 表示モード & 正規化
   const [viewMode, setViewMode] = useState<ViewMode>('split');
 
   // スケール上限（ズーム倍率: auto | 100 | 50 | 35 | 25）
   const [scaleMode, setScaleMode] = useState<'auto' | '100' | '50' | '35' | '25'>('auto');
-
-  // 1. データ取得
-  useEffect(() => {
-    async function fetchData() {
-      setIsLoading(true);
-      if (!isSupabaseConfigured) {
-        setDbError({ key: 'notConfigured' });
-        setDataList(MOCK_DEPARTMENTS);
-        setIsUsingMock(true);
-        setIsLoading(false);
-        return;
-      }
-
-      try {
-        const tableName = `skill_vector_${level}`;
-        const { data, error } = await fetchSkillVectors(level);
-
-        if (error) {
-          console.error(`Failed to fetch from ${tableName}:`, error);
-          setDbError({ key: 'fetchFailed', params: { detail: error.message } });
-          setDataList(MOCK_DEPARTMENTS);
-          setIsUsingMock(true);
-        } else if (!data || data.length === 0) {
-          setDbError({ key: 'tableEmpty', params: { table: tableName } });
-          setDataList(MOCK_DEPARTMENTS);
-          setIsUsingMock(true);
-        } else {
-          setDbError(null);
-          // 実験用レコード（gpt-5.6-terra等）と、分析の対象にしない学科・学部を除外
-          const validData = dropExcludedUnits(
-            (data as SkillVectorRecord[]).filter((d) => !d.university_name.includes('gpt-')),
-            level
-          );
-          setDataList(validData.length > 0 ? validData : data);
-          setIsUsingMock(false);
-        }
-      } catch (err) {
-        console.error('Error in fetching skill vector:', err);
-        setDbError({ key: 'networkError', params: { detail: errorDetail(err) } });
-        setDataList(MOCK_DEPARTMENTS);
-        setIsUsingMock(true);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    fetchData();
-  }, [level]);
-
-  // 2. 初期IDの設定（URLクエリ優先、または先頭要素）
-  // データまたは URL クエリが変わったときに 1 度だけ、レンダー中に state を調整する
-  // （effect 内の setState による連鎖レンダーを避ける React 推奨のパターン）
-  const initKey = JSON.stringify([
-    queryPrimaryId, queryCompareId, queryDept, queryUniv,
-    queryPrimaryDept, queryPrimaryUniv, queryCompareDept, queryCompareUniv,
-  ]);
-  const [appliedInit, setAppliedInit] = useState<{ data: SkillVectorRecord[]; key: string } | null>(null);
-  if (dataList.length > 0 && (appliedInit?.data !== dataList || appliedInit.key !== initKey)) {
-    setAppliedInit({ data: dataList, key: initKey });
-
-    // 1. 基準対象 (primary) の決定
-    let targetPrimaryId = '';
-    if (queryPrimaryId && dataList.some((d) => d.id === queryPrimaryId)) {
-      targetPrimaryId = queryPrimaryId;
-    } else {
-      const pDept = queryPrimaryDept || queryDept;
-      const pUniv = queryPrimaryUniv || queryUniv;
-      if (pDept) {
-        const found = dataList.find((item) => {
-          const matchDept = getDepartmentName(item) === pDept || getFacultyName(item) === pDept || item.university_name === pDept;
-          if (pUniv) return matchDept && item.university_name === pUniv;
-          return matchDept;
-        });
-        if (found) targetPrimaryId = found.id;
-      }
-    }
-    const finalPrimaryId = targetPrimaryId || dataList[0].id;
-    setPrimaryId(finalPrimaryId);
-
-    // 選択された基準対象の大学に合わせて大学フィルターを同期（リスト外リセットを防止）
-    const pRecord = dataList.find((d) => d.id === finalPrimaryId);
-    setPrimaryUnivFilter(filterForTarget(primaryUnivFilter, pRecord));
-
-    // 2. 比較対象 (compare) の決定
-    let targetCompareId = '';
-    if (queryCompareId && dataList.some((d) => d.id === queryCompareId)) {
-      targetCompareId = queryCompareId;
-      setIsCompareEnabled(true);
-    } else if (queryCompareDept) {
-      const found = dataList.find((item) => {
-        const matchDept = getDepartmentName(item) === queryCompareDept || getFacultyName(item) === queryCompareDept || item.university_name === queryCompareDept;
-        if (queryCompareUniv) return matchDept && item.university_name === queryCompareUniv;
-        return matchDept;
-      });
-      if (found) {
-        targetCompareId = found.id;
-        setIsCompareEnabled(true);
-      }
-    }
-
-    if (!targetCompareId) {
-      // 比較対象がクエリにない場合は、基準と異なる大学のものを優先して初期選択
-      const diffUniv = dataList.find((d) => d.university_name !== pRecord?.university_name);
-      targetCompareId = diffUniv ? diffUniv.id : dataList[1]?.id || dataList[0].id;
-    }
-    setCompareId(targetCompareId);
-
-    // 選択された比較対象の大学に合わせて大学フィルターを同期
-    setCompareUnivFilter(filterForTarget(compareUnivFilter, dataList.find((d) => d.id === targetCompareId)));
-  }
-
-  // レベル変更：大学フィルターも全大学に戻す（以前は effect で行っていた）
-  const handleLevelChange = (next: HierarchyLevel) => {
-    setLevel(next);
-    setPrimaryUnivFilter(ALL_UNIVERSITIES);
-    setCompareUnivFilter(ALL_UNIVERSITIES);
-  };
-
-  // 大学一覧（フィルターの選択肢。先頭の「全ての大学」は univSelectProps が付ける）
-  const universityNames = useMemo(() => {
-    const set = new Set<string>();
-    dataList.forEach((d) => {
-      if (d.university_name) set.add(d.university_name);
-    });
-    return Array.from(set);
-  }, [dataList]);
-
-  // 基準対象用の大学絞り込みリスト
-  const filteredPrimaryList = useMemo(
-    () => filterByUniversity(dataList, primaryUnivFilter, level),
-    [dataList, level, primaryUnivFilter]
-  );
-
-  // 比較対象用の大学絞り込みリスト
-  const filteredCompareList = useMemo(
-    () => filterByUniversity(dataList, compareUnivFilter, level),
-    [dataList, level, compareUnivFilter]
-  );
-
-  // 大学フィルター変更：選択中 ID がリスト外になる場合は先頭を選ぶ（以前は effect で行っていた）
-  const handlePrimaryUnivFilterChange = (next: UnivFilterValue) => {
-    setPrimaryUnivFilter(next);
-    setPrimaryId((prev) => keepOrFirstId(filterByUniversity(dataList, next, level), prev));
-  };
-  const handleCompareUnivFilterChange = (next: UnivFilterValue) => {
-    setCompareUnivFilter(next);
-    setCompareId((prev) => keepOrFirstId(filterByUniversity(dataList, next, level), prev));
-  };
 
   // 現在選択されているレコード
   const primaryRecord = useMemo(() => {
@@ -583,7 +435,7 @@ function RadarChartContent() {
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t('analytics.radar.levelLabel', '階層:')}</span>
               <select
                 value={level}
-                onChange={(e) => handleLevelChange(e.target.value as HierarchyLevel)}
+                onChange={(e) => changeLevel(e.target.value as HierarchyLevel)}
                 className="px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-800 dark:text-slate-100 font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none"
               >
                 <option value="department">{t('common.departmentLevel', '学科レベル')}</option>
