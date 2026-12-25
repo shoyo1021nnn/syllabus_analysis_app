@@ -17,6 +17,8 @@ export interface AnalysisAction {
   params: {
     primaryId?: string;
     compareId?: string;
+    /** 開く単位（department / faculty / university）。省略すると名前や ID から決める */
+    level?: string;
     univ?: string;
     dept?: string;
     primaryUniv?: string;

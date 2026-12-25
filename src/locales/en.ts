@@ -54,6 +54,10 @@ export const en = {
     tableEmpty: "The table \"{table}\" has no data.",
     networkError: "A database communication error occurred: {detail}",
   },
+  unitNotFound: {
+    primary: "\"{name}\" was not found among the units available for analysis. The default unit is shown instead.",
+    compare: "The comparison target \"{name}\" was not found at the current level ({level}). The default comparison target is shown instead.",
+  },
   nav: {
     home: "Home",
     macro: "Macro Support",

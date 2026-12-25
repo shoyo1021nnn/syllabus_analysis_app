@@ -54,6 +54,10 @@ export const ja = {
     tableEmpty: "テーブル「{table}」にデータが存在しません。",
     networkError: "データベース通信エラーが発生しました: {detail}",
   },
+  unitNotFound: {
+    primary: "指定された「{name}」は、分析の対象に見つかりませんでした。代わりに初期の対象を表示しています。",
+    compare: "比較対象に指定された「{name}」は、今の単位（{level}）に見つかりませんでした。代わりに初期の比較対象を表示しています。",
+  },
   nav: {
     home: "ホーム",
     macro: "マクロ支援",

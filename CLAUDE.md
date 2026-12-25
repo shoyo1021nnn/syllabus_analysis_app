@@ -16,12 +16,12 @@ Syllabus Analysis App：卒業研究「シラバスからのLLMスキル抽出�
 npm run dev     # 開発サーバー (http://localhost:3000)
 npm run build   # 本番ビルド（変更後は必ず通ることを確認）
 npm run lint    # ESLint
-npm test        # 計算部分の自動テスト（Vitest。1回実行して終わる）
+npm test        # 計算と照合の自動テスト（Vitest。1回実行して終わる）
 ```
 
 変更後は最低限 `npm test`、`npm run lint`（0 errors / 0 warnings を維持）、`npm run build` を実行する。
 
-- テストの対象は `src/lib/vectorUtils.ts` の計算と、`src/lib/universityVectors.ts` の大学の値だけ（`src/lib/__tests__/`）。画面、`/api/chat`、PDF 取り込みのテストはない。Supabase と OpenAI には接続せず、`.env.local` も読まない。
+- テストの対象は `src/lib/vectorUtils.ts` の計算、`src/lib/universityVectors.ts` の大学の値、`src/lib/skillRatio.ts` の差の順位、`src/lib/unitResolver.ts` の照合だけ（`src/lib/__tests__/`）。画面、`/api/chat`、PDF 取り込みのテストはない。Supabase と OpenAI には接続せず、`.env.local` も読まない。
 - テストが失敗したときは、期待値を今の出力に合わせて直さない。期待値は手計算か下の「計算ロジックの要点」から求めたもので、失敗は計算が変わったことを示す。
 - Windows で全テストが `Cannot read properties of undefined (reading 'config')` で失敗するときは、作業フォルダのドライブ文字が小文字（`c:\`）になっている。`cd C:\...` と大文字で開き直して実行する（Vitest が2つのパスで読み込まれるため）。
 
@@ -79,9 +79,9 @@ src/
                     courseCandidates.ts（推薦候補の全件取得）, chatGuard.ts（/api/chat の検証・レート制限）, dbError.ts,
                     univFilter.ts（大学フィルター）, enrolledCoursesStore.ts（履修リストの共通ストア）,
                     recordFields.ts（階層混在レコードの列アクセス）, postgrestFilter.ts（.or() のエスケープ）,
-                    excludedUnits.ts（分析の対象にしない学科・学部）, fetchSkillVectors.ts（分析5ページの読み込み）, universityVectors.ts（大学の値の計算）, skillRatio.ts（表示用の構成比 %）, chartTheme.ts（グラフの文字・罫線の色。OS のダーク設定で切り替える）,
+                    excludedUnits.ts（分析の対象にしない学科・学部）, useAnalysisUnits.ts（分析5ページの単位の切り替え・読み込み・初期の対象の選択）, fetchSkillVectors.ts（その中のデータ取得）, unitResolver.ts（URL の指定と対象の照合）, fetchUnitIndex.ts（照合に使う名前の一覧）, universityVectors.ts（大学の値の計算）, skillRatio.ts（表示用の構成比 % と、AI に渡す差の大きい順）, chartTheme.ts（グラフの文字・罫線の色。OS のダーク設定で切り替える）,
                     radarLabels.ts（画面のレーダーの軸名の折り返しと半径。PNG の保存では使わない）
-  lib/__tests__/    vectorUtils.ts と universityVectors.ts の自動テスト（機能ごとに分割。共通の架空データは helpers.ts）
+  lib/__tests__/    vectorUtils.ts、universityVectors.ts、skillRatio.ts、unitResolver.ts の自動テスト（機能ごとに分割。共通の架空データは helpers.ts）
   locales/          ja.ts, en.ts
   types/            database.ts（DB 型）, actions.ts（AI アクション型）
 docs/               nginx-rate-limit.md（学内 VM の Nginx limit_req 設定例）
@@ -118,11 +118,17 @@ docs/               nginx-rate-limit.md（学内 VM の Nginx limit_req 設定�
   - `pageTitle`、`pagePath`
   - `primaryTarget` / `compareTarget`
   - `summaryText`
-  - `details`：AI が読むための数値データ（上位スキルの % など）
+  - `details`：AI が読むための数値データ（上位スキルの % など）。順位や差のように計算が要るものは、AI に計算させず、アプリで計算して入れる（レーダーの `largestDifferences`）。分析5ページでは、基準の ID を `primaryId`、相手の ID を `compareId` の名前で入れる（プロンプトの指示と同じ名前なので、AI がボタンにそのまま使える）
   - `presetQuestions`：日英それぞれのチップ文言
 - `AgentPanel` は `context` と `language` を body に付けて `/api/chat` に送る。
 - `/api/chat` は回答末尾に ```` ```analysis-actions ```` 形式の JSON 配列を出力させる。`MarkdownMessage` がこれを検知して `ActionCards` として描画し、クリックで `targetPage?params` に遷移する。
-- 遷移先のページは、クエリ（`primaryId` / `compareId` / `primaryDept` / `primaryUniv` / `compareDept` / `compareUniv` / `dept` / `univ` など）から初期対象を選択する。新しい遷移先を追加するときは、`/api/chat` のプロンプト内の `targetPage` 一覧と、受け側ページのクエリ処理を両方更新する。
+- 分析5ページ（類似度、レーダー、マクロ支援の3ページ）は、クエリ（`primaryId` / `primaryDept` / `primaryUniv`、別名の `id` / `dept` / `univ`、レーダーだけ `compareId` / `compareDept` / `compareUniv`、単位の `level`）から初期の対象を選ぶ。クラスタリングはクエリを読まない。
+  - 照合は `src/lib/unitResolver.ts` だけで行い、ページに書かない。ID → 学科名の完全一致 → 接頭辞（「情報工学部_」「EP 」）を除いた学科名 → 学部名（学部の単位で開く）→ 大学名だけ（大学の単位で開く）の順に探し、候補がちょうど1件のときだけ採用する。大学名があればその大学の中だけで探し、大学名がなく複数の大学が一致するときは「見つからない」とする。対象外の学科・学部（`excludedUnits.ts`）も「見つからない」になる。
+  - ID と一緒に渡された名前は、別の対象の名前として実在するときだけ食い違いとみなす。一覧にない名前（英訳など）は無視して ID を使う。
+  - `level=department|faculty|university` は単位を明示するクエリで、指定があれば優先する。学科名と学部名が同じ単位が18件あるので、アプリ自身のリンクは `unitLinkQuery()` で作り、必ず `level` を付ける。
+  - 見つからないときは、`UnitNotFoundNotice` で名前を示し、初期の対象を表示する。別の対象を黙って開かない。レーダーの比較対象は、基準の単位の中だけで探す。
+  - 指定の適用は、同じ URL につき1回（`useAnalysisUnits.ts`）。適用する前に利用者が単位を変えたら、利用者の操作を優先する。
+- 新しい遷移先を追加するときは、`/api/chat` のプロンプト内の `targetPage` 一覧と、受け側ページのクエリ処理を両方更新する。
 - システムプロンプトの 24 スキル一覧は `KNOWLEDGE_SKILLS` / `GENERAL_SKILLS` と一致させる。
 
 ## スタイル・実装の慣習

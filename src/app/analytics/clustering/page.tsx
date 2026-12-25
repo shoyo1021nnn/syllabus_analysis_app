@@ -8,6 +8,7 @@ import ClusterScatterPlot from '@/components/charts/ClusterScatterPlot';
 import BackButton from '@/components/BackButton';
 import DatabaseErrorBanner from '@/components/DatabaseErrorBanner';
 import { DbErrorInfo, errorDetail } from '@/lib/dbError';
+import { unitLinkQuery } from '@/lib/unitResolver';
 import { useAnalyticsContext } from '@/context/AnalyticsContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { 
@@ -368,14 +369,14 @@ export default function ClusteringPage() {
             {/* クイックアクション */}
             <div className="flex items-center space-x-2 pt-2 sm:pt-0">
               <Link
-                href={`/analytics/radar_chart?dept=${encodeURIComponent(selectedPoint.department_name)}&univ=${encodeURIComponent(selectedPoint.university_name)}`}
+                href={`/analytics/radar_chart?${unitLinkQuery(selectedPoint.university_name, undefined, selectedPoint.department_name)}`}
                 className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition shadow-xs border border-slate-200 dark:border-slate-700"
               >
                 <Radar className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                 <span>{t('analytics.clustering.compareInRadar', 'この学科をレーダーチャートで詳細比較')}</span>
               </Link>
               <Link
-                href={`/analytics/similarity?dept=${encodeURIComponent(selectedPoint.department_name)}&univ=${encodeURIComponent(selectedPoint.university_name)}`}
+                href={`/analytics/similarity?${unitLinkQuery(selectedPoint.university_name, undefined, selectedPoint.department_name)}`}
                 className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition shadow-xs border border-teal-200 dark:border-teal-800"
               >
                 <Users className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />

@@ -29,6 +29,7 @@ import { SearchableSelect } from '@/components/SearchableSelect';
 import DatabaseErrorBanner from '@/components/DatabaseErrorBanner';
 import { DbErrorInfo, errorDetail } from '@/lib/dbError';
 import { canOpenInAnalysis } from '@/lib/excludedUnits';
+import { unitLinkQuery } from '@/lib/unitResolver';
 import { facultiesForUniversity } from '@/lib/universityVectors';
 import { toSkillRatios } from '@/lib/skillRatio';
 
@@ -841,21 +842,21 @@ export default function UniversitiesPage() {
                 <>
                   <span className="text-2xs text-slate-500 dark:text-slate-400 mr-1">{t('universities.analyzeDept')}</span>
                   <Link
-                    href={`/analytics/radar_chart?primaryUniv=${encodeURIComponent(selectedUnivName)}&primaryDept=${encodeURIComponent(currentDept.department_name)}`}
+                    href={`/analytics/radar_chart?${unitLinkQuery(selectedUnivName, currentDept.faculty_name, currentDept.department_name)}`}
                     className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 dark:hover:bg-emerald-900 transition border border-emerald-200 dark:border-emerald-800 shadow-2xs"
                   >
                     <Radar className="w-3.5 h-3.5" />
                     <span>{t('universities.viewRadar')}</span>
                   </Link>
                   <Link
-                    href={`/analytics/similarity?primaryUniv=${encodeURIComponent(selectedUnivName)}&primaryDept=${encodeURIComponent(currentDept.department_name)}`}
+                    href={`/analytics/similarity?${unitLinkQuery(selectedUnivName, currentDept.faculty_name, currentDept.department_name)}`}
                     className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 dark:hover:bg-emerald-900 transition border border-emerald-200 dark:border-emerald-800 shadow-2xs"
                   >
                     <GitCompare className="w-3.5 h-3.5" />
                     <span>{t('universities.findSimilar')}</span>
                   </Link>
                   <Link
-                    href={`/macro/skill_complementation?univ=${encodeURIComponent(selectedUnivName)}&dept=${encodeURIComponent(currentDept.department_name)}`}
+                    href={`/macro/skill_complementation?${unitLinkQuery(selectedUnivName, currentDept.faculty_name, currentDept.department_name)}`}
                     className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-green-50 hover:bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200 dark:hover:bg-green-900 transition border border-green-200 dark:border-green-800 shadow-2xs"
                   >
                     <Compass className="w-3.5 h-3.5" />
