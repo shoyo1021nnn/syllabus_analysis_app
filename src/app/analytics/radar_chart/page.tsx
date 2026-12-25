@@ -13,7 +13,8 @@ import {
   getRadarIndicators, 
   KNOWLEDGE_SKILLS, 
   GENERAL_SKILLS, 
-  combineVectors
+  combineVectors,
+  getSkillName
 } from '@/lib/vectorUtils';
 import RadarChart, { RadarSeriesItem } from '@/components/charts/RadarChart';
 import DualChartExportButton from '@/components/charts/DualChartExportButton';
@@ -34,7 +35,7 @@ import { ALL_UNIVERSITIES, UnivFilterValue, filterByUniversity, filterForTarget,
 import AcademicUnitInfoButton from '@/components/AcademicUnitInfoButton';
 import { getDepartmentName, getFacultyName } from '@/lib/recordFields';
 import { dropExcludedUnits } from '@/lib/excludedUnits';
-import { toSkillRatios } from '@/lib/skillRatio';
+import { largestSkillDifferences, toSkillRatios } from '@/lib/skillRatio';
 
 // Supabaseデータ未投入時のリアルなフォールバックサンプルデータ
 const MOCK_DEPARTMENTS: SkillVectorDepartment[] = [
@@ -95,6 +96,13 @@ const MOCK_DEPARTMENTS: SkillVectorDepartment[] = [
 ];
 
 type ViewMode = 'split' | 'combined' | 'knowledge' | 'general';
+
+/** 構成比の高い順の上位スキル（名前は表示言語） */
+const getTopSkills = (vec: number[], skills: typeof KNOWLEDGE_SKILLS, language: 'ja' | 'en', count = 3) =>
+  vec
+    .map((val, idx) => ({ name: getSkillName(skills[idx]?.code || '', language), val }))
+    .sort((a, b) => b.val - a.val)
+    .slice(0, count);
 
 function RadarChartContent() {
   const searchParams = useSearchParams();
@@ -429,23 +437,22 @@ function RadarChartContent() {
   }, [primaryRecord, compareRecord, isCompareEnabled, t]);
 
   // Topスキル算出ヘルパー
-  const getTopSkills = (vec: number[] = [], skills: typeof KNOWLEDGE_SKILLS, count = 3) => {
-    return vec
-      .map((val, idx) => ({ name: skills[idx]?.nameJa || '', val }))
-      .sort((a, b) => b.val - a.val)
-      .slice(0, count);
-  };
-
-  const primaryTopK = useMemo(() => getTopSkills(primaryKVec, KNOWLEDGE_SKILLS, 3), [primaryKVec]);
-  const primaryTopG = useMemo(() => getTopSkills(primaryGVec, GENERAL_SKILLS, 3), [primaryGVec]);
-  const compareTopK = useMemo(() => getTopSkills(compareKVec, KNOWLEDGE_SKILLS, 3), [compareKVec]);
-  const compareTopG = useMemo(() => getTopSkills(compareGVec, GENERAL_SKILLS, 3), [compareGVec]);
+  const primaryTopK = useMemo(() => getTopSkills(primaryKVec, KNOWLEDGE_SKILLS, language, 3), [primaryKVec, language]);
+  const primaryTopG = useMemo(() => getTopSkills(primaryGVec, GENERAL_SKILLS, language, 3), [primaryGVec, language]);
+  const compareTopK = useMemo(() => getTopSkills(compareKVec, KNOWLEDGE_SKILLS, language, 3), [compareKVec, language]);
+  const compareTopG = useMemo(() => getTopSkills(compareGVec, GENERAL_SKILLS, language, 3), [compareGVec, language]);
 
   // AIエージェントへのコンテキスト用（より多面的な特徴分析のためTop 5を提供）
-  const primaryTopK5 = useMemo(() => getTopSkills(primaryKVec, KNOWLEDGE_SKILLS, 5), [primaryKVec]);
-  const primaryTopG5 = useMemo(() => getTopSkills(primaryGVec, GENERAL_SKILLS, 5), [primaryGVec]);
-  const compareTopK5 = useMemo(() => getTopSkills(compareKVec, KNOWLEDGE_SKILLS, 5), [compareKVec]);
-  const compareTopG5 = useMemo(() => getTopSkills(compareGVec, GENERAL_SKILLS, 5), [compareGVec]);
+  const primaryTopK5 = useMemo(() => getTopSkills(primaryKVec, KNOWLEDGE_SKILLS, language, 5), [primaryKVec, language]);
+  const primaryTopG5 = useMemo(() => getTopSkills(primaryGVec, GENERAL_SKILLS, language, 5), [primaryGVec, language]);
+  const compareTopK5 = useMemo(() => getTopSkills(compareKVec, KNOWLEDGE_SKILLS, language, 5), [compareKVec, language]);
+  const compareTopG5 = useMemo(() => getTopSkills(compareGVec, GENERAL_SKILLS, language, 5), [compareGVec, language]);
+
+  // 24スキルすべての構成比の差（上位5件）。AI が上位スキルの一覧から差を計算して誤らないように、計算済みの値を渡す
+  const largestDifferences = useMemo(
+    () => largestSkillDifferences([...primaryKVec, ...primaryGVec], [...compareKVec, ...compareGVec], language),
+    [primaryKVec, primaryGVec, compareKVec, compareGVec, language]
+  );
 
   // AIエージェントへの画面コンテキスト共有
   useEffect(() => {
@@ -508,6 +515,15 @@ function RadarChartContent() {
                 topKnowledge: compareTopK5.map((s) => `${s.name}: ${s.val}%`),
                 topGeneral: compareTopG5.map((s) => `${s.name}: ${s.val}%`),
               },
+              // 全24スキルを比べて、差が大きい順に並べたもの（rank 1 が最大の差）
+              largestDifferences: largestDifferences.map((d) => ({
+                rank: d.rank,
+                skill: `${d.code} ${d.name}`,
+                primary: `${d.primary}%`,
+                compare: `${d.compare}%`,
+                differencePoints: d.points,
+                higher: d.higher === 'primary' ? primaryName : compareName,
+              })),
             }
           : {}),
       },
@@ -522,6 +538,7 @@ function RadarChartContent() {
     primaryTopG5,
     compareTopK5,
     compareTopG5,
+    largestDifferences,
     setAnalyticsContext,
     language,
     t,
