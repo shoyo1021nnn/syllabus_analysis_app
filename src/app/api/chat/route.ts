@@ -1,9 +1,14 @@
-import { openai } from '@ai-sdk/openai';
+import { openai, type OpenAILanguageModelResponsesOptions } from '@ai-sdk/openai';
 import { streamText } from 'ai';
 import { checkRateLimit, getClientIp, validateChatRequest } from '@/lib/chatGuard';
 
 // レスポンスのストリーミングを最大30秒まで許可
 export const maxDuration = 30;
+
+// 使用するモデルと推論の強さ（選んだ理由は CLAUDE.md を参照）
+const CHAT_MODEL = 'gpt-6-luna';
+// SDK の型は string で、対応していない値を書くと指定が外れて既定の medium で動くため、ここで型を絞る
+const CHAT_REASONING_EFFORT: 'none' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' = 'low';
 
 export async function POST(req: Request) {
    // 1. IP 単位の簡易レート制限（メモリ内。Vercel では厳密に効かない点は chatGuard.ts を参照）
@@ -249,10 +254,18 @@ You MUST formulate your ENTIRE response in clear, concise, professional ENGLISH.
    }
 
    const result = streamText({
-      model: openai('gpt-4o-mini'),
+      model: openai(CHAT_MODEL),
       system: systemPrompt,
       messages: coreMessages,
+      providerOptions: {
+         openai: {
+            reasoningEffort: CHAT_REASONING_EFFORT,
+            // 省略すると、none 以外では SDK が推論の要約も要求する。画面に出さないので要求しない
+            reasoningSummary: null,
+         } satisfies OpenAILanguageModelResponsesOptions,
+      },
    });
 
-   return result.toUIMessageStreamResponse();
+   // 推論の内容はブラウザに送らない
+   return result.toUIMessageStreamResponse({ sendReasoning: false });
 }

@@ -10,7 +10,7 @@
 
 ## 技術スタック
 
-Next.js 16（App Router, TypeScript）／ Tailwind CSS v4 ／ react-resizable-panels ／ Vercel AI SDK v7（`gpt-4o-mini`）／ Supabase（PostgreSQL）／ ECharts
+Next.js 16（App Router, TypeScript）／ Tailwind CSS v4 ／ react-resizable-panels ／ Vercel AI SDK v7（`gpt-6-luna`）／ Supabase（PostgreSQL）／ ECharts
 
 ## 環境変数（`.env.local`）
 
