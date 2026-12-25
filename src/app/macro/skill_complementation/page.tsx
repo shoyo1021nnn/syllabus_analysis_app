@@ -22,6 +22,7 @@ import DualChartExportButton from '@/components/charts/DualChartExportButton';
 import RadarLegend, { RadarLegendItem } from '@/components/charts/RadarLegend';
 import BackButton from '@/components/BackButton';
 import DatabaseErrorBanner from '@/components/DatabaseErrorBanner';
+import UnitNotFoundNotice from '@/components/UnitNotFoundNotice';
 import { useAnalysisUnits } from '@/lib/useAnalysisUnits';
 import { useAnalyticsContext } from '@/context/AnalyticsContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -137,15 +138,12 @@ type TargetFilter = 'all' | 'same' | 'diff';
 
 function SkillComplementationContent() {
   const searchParams = useSearchParams();
-  const queryId = searchParams.get('id') || searchParams.get('primaryId') || searchParams.get('targetId');
-  const queryDept = searchParams.get('dept') || searchParams.get('primaryDept');
-  const queryUniv = searchParams.get('univ') || searchParams.get('primaryUniv');
   const { setAnalyticsContext } = useAnalyticsContext();
   const { language, t } = useLanguage();
 
-  const { level, changeLevel, dataList, isLoading, dbError, universityNames, primary } = useAnalysisUnits({
+  const { level, changeLevel, dataList, isLoading, dbError, universityNames, primary, notFound } = useAnalysisUnits({
     mockData: MOCK_DEPARTMENTS,
-    primary: { id: queryId, dept: queryDept, univ: queryUniv },
+    searchParams,
   });
   const {
     id: targetId,
@@ -345,6 +343,8 @@ function SkillComplementationContent() {
         ? `Base: ${targetLabel} skill complementation search (Approach: ${approachName})`
         : `基準対象: ${targetLabel} のスキル補完検索（アプローチ: ${approachName}）`,
       details: {
+        primaryId: targetRecord.id,
+        compareId: partnerRecord?.id,
         target: targetLabel,
         approach: approachName,
         evaluationMetric: approachName,
@@ -366,6 +366,7 @@ function SkillComplementationContent() {
         } : undefined,
         topRankings: rankingResults.slice(0, 5).map((r) => ({
           rank: r.rank,
+          compareId: r.id,
           label: r.label,
           sim_A: Number(r.sim_A.toFixed(3)),
           sim_B: Number(r.sim_B.toFixed(3)),
@@ -414,6 +415,9 @@ function SkillComplementationContent() {
         <DatabaseErrorBanner error={dbError} />
       )}
 
+      {/* リンクで指定された対象が見つからないときの注意 */}
+      <UnitNotFoundNotice notFound={notFound} level={level} />
+
       {/* コントロールパネル */}
       <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4">
         {/* 基準対象選択 */}
@@ -424,6 +428,7 @@ function SkillComplementationContent() {
               <SearchableSelect
                 label={t('macro.bestPair.filterUniv', '大学で絞り込み:')}
                 {...univSelectProps(universityNames, selectedUnivFilter, allUnivLabel, handleUnivFilterChange)}
+                disabled={isLoading}
                 placeholder={t('macro.complementation.searchPlaceholder', '大学名を検索・選択...')}
                 colorScheme="orange"
               />

@@ -22,6 +22,7 @@ import DualChartExportButton from '@/components/charts/DualChartExportButton';
 import RadarLegend, { RadarLegendItem } from '@/components/charts/RadarLegend';
 import BackButton from '@/components/BackButton';
 import DatabaseErrorBanner from '@/components/DatabaseErrorBanner';
+import UnitNotFoundNotice from '@/components/UnitNotFoundNotice';
 import { useAnalysisUnits } from '@/lib/useAnalysisUnits';
 import { useAnalyticsContext } from '@/context/AnalyticsContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -148,14 +149,11 @@ const toCombinedLine = (a: number[], b: number[], metric: MacroScoreMetric, comb
 function BestPairContent() {
   const { language, t } = useLanguage();
   const searchParams = useSearchParams();
-  const queryId = searchParams.get('id') || searchParams.get('primaryId') || searchParams.get('targetId');
-  const queryDept = searchParams.get('dept') || searchParams.get('primaryDept');
-  const queryUniv = searchParams.get('univ') || searchParams.get('primaryUniv');
   const { setAnalyticsContext } = useAnalyticsContext();
 
-  const { level, changeLevel, dataList, isLoading, dbError, universityNames, primary } = useAnalysisUnits({
+  const { level, changeLevel, dataList, isLoading, dbError, universityNames, primary, notFound } = useAnalysisUnits({
     mockData: MOCK_DEPARTMENTS,
-    primary: { id: queryId, dept: queryDept, univ: queryUniv },
+    searchParams,
   });
   const {
     id: targetId,
@@ -372,6 +370,8 @@ function BestPairContent() {
         ? `Base: ${targetLabel} best pair search (Metric: ${metricName}, Method: ${combineLabel}, Target: ${targetSkillsLabel})`
         : `基準対象: ${targetLabel} のベスト・ペア探索（評価指標: ${metricName}、結合方法: ${combineLabel}、対象スキル: ${targetSkillsLabel}）`,
       details: {
+        primaryId: targetRecord.id,
+        compareId: partnerRecord?.id,
         target: targetLabel,
         partner: partnerRecord ? formatLabel(partnerRecord) : (isEn ? 'Not selected' : '未選択'),
         evaluationMetric: metricName,
@@ -388,6 +388,7 @@ function BestPairContent() {
         } : undefined,
         topPairs: rankingResults.slice(0, 5).map((r) => ({
           rank: r.rank,
+          compareId: r.id,
           label: r.label,
           coverage: round4(r.coverage),
           balance: round4(r.balance),
@@ -433,6 +434,9 @@ function BestPairContent() {
         <DatabaseErrorBanner error={dbError} />
       )}
 
+      {/* リンクで指定された対象が見つからないときの注意 */}
+      <UnitNotFoundNotice notFound={notFound} level={level} />
+
       {/* コントロールパネル */}
       <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4">
         {/* 基準対象選択 */}
@@ -443,6 +447,7 @@ function BestPairContent() {
               <SearchableSelect
                 label={t('macro.bestPair.filterUniv', '大学で絞り込み:')}
                 {...univSelectProps(universityNames, selectedUnivFilter, allUnivLabel, handleUnivFilterChange)}
+                disabled={isLoading}
                 placeholder={t('macro.complementation.searchPlaceholder', '大学名を検索・選択...')}
                 colorScheme="orange"
               />

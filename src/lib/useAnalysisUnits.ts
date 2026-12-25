@@ -3,16 +3,17 @@ import type { HierarchyLevel, SkillVectorDepartment, SkillVectorRecord } from "@
 import { DbErrorInfo, errorDetail } from "@/lib/dbError";
 import { dropExcludedUnits } from "@/lib/excludedUnits";
 import { fetchSkillVectors } from "@/lib/fetchSkillVectors";
-import { getDepartmentName, getFacultyName } from "@/lib/recordFields";
+import { fetchUnitIndex } from "@/lib/fetchUnitIndex";
 import { isSupabaseConfigured } from "@/lib/supabase";
+import {
+  buildUnitIndex,
+  needsUnitIndex,
+  parseUnitRequest,
+  ResolvedRequest,
+  resolveRequest,
+  UnitRequest,
+} from "@/lib/unitResolver";
 import { ALL_UNIVERSITIES, UnivFilterValue, filterByUniversity, filterForTarget, keepOrFirstId } from "@/lib/univFilter";
-
-/** URL クエリで指定された対象 */
-export interface UnitQuery {
-  id?: string | null;
-  dept?: string | null;
-  univ?: string | null;
-}
 
 /** 画面の1つの選択欄（基準または比較）の状態と操作 */
 export interface UnitSelection {
@@ -28,115 +29,175 @@ export interface UnitSelection {
 interface UseAnalysisUnitsOptions {
   /** DB を読めないときに表示するサンプル。毎回同じ配列を渡す（モジュールの定数にする） */
   mockData: SkillVectorDepartment[];
-  primary: UnitQuery;
-  /** 比較対象を持つ画面（レーダー）だけが渡す */
-  compare?: UnitQuery;
+  searchParams: { get(name: string): string | null };
+  /** 比較対象を持つ画面（レーダー）だけ true にする */
+  withCompare?: boolean;
 }
 
-function findByQuery(list: SkillVectorRecord[], query: UnitQuery): string {
-  if (query.id && list.some((d) => d.id === query.id)) return query.id;
-  if (!query.dept) return "";
-  const found = list.find((item) => {
-    const matches =
-      getDepartmentName(item) === query.dept || getFacultyName(item) === query.dept || item.university_name === query.dept;
-    return matches && (!query.univ || item.university_name === query.univ);
-  });
-  return found?.id ?? "";
+/** 読み込んだデータ。どの単位のデータかを一緒に持ち、別の単位のデータを今の単位のものとして使わないようにする */
+interface LoadedUnits {
+  level: HierarchyLevel;
+  list: SkillVectorRecord[];
+  dbError: DbErrorInfo | null;
+}
+
+/**
+ * URL の指定の処理の状態。
+ * resolving：名前の一覧を待っている ／ ready：対象が決まり、データに適用するのを待っている ／ done：適用した（または利用者が操作した）
+ */
+interface RequestState {
+  key: string;
+  status: "resolving" | "ready" | "done";
+  resolved: ResolvedRequest;
+  dbError: DbErrorInfo | null;
+}
+
+const NO_UNITS: SkillVectorRecord[] = [];
+const NOTHING_SPECIFIED: ResolvedRequest = { level: null, primaryId: null, compareId: null, missing: {} };
+
+const startRequest = (key: string, request: UnitRequest): RequestState =>
+  needsUnitIndex(request)
+    ? { key, status: "resolving", resolved: NOTHING_SPECIFIED, dbError: null }
+    : { key, status: "ready", resolved: resolveRequest([], request), dbError: null };
+
+async function loadUnits(level: HierarchyLevel, mockData: SkillVectorDepartment[]): Promise<LoadedUnits> {
+  const mock = (dbError: DbErrorInfo): LoadedUnits => ({ level, list: mockData, dbError });
+  if (!isSupabaseConfigured) return mock({ key: "notConfigured" });
+
+  try {
+    const tableName = `skill_vector_${level}`;
+    const { data, error } = await fetchSkillVectors(level);
+    if (error) {
+      console.error(`Failed to fetch from ${tableName}:`, error);
+      return mock({ key: "fetchFailed", params: { detail: error.message } });
+    }
+    if (!data || data.length === 0) return mock({ key: "tableEmpty", params: { table: tableName } });
+    // 実験用レコード（gpt-5.6-terra等）と、分析の対象にしない学科・学部を除外
+    const validData = dropExcludedUnits(
+      data.filter((d) => !d.university_name.includes("gpt-")),
+      level
+    );
+    return { level, list: validData.length > 0 ? validData : data, dbError: null };
+  } catch (err) {
+    console.error("Error in fetching skill vectors:", err);
+    return mock({ key: "networkError", params: { detail: errorDetail(err) } });
+  }
 }
 
 /**
  * 分析5画面（類似度・レーダー・マクロ支援）に共通の、単位（学科・学部・大学）の切り替え、
  * データの読み込み、初期の対象の選択、大学フィルターをまとめた hook。
+ *
+ * URL の指定は、同じ URL につき1回だけ適用する。先に名前の一覧で単位と対象を決め（unitResolver.ts）、
+ * その単位のデータが届いてから選ぶ。適用する前に利用者が単位を変えたときは、利用者の操作を優先する。
  */
-export function useAnalysisUnits({ mockData, primary, compare }: UseAnalysisUnitsOptions) {
+export function useAnalysisUnits({ mockData, searchParams, withCompare = false }: UseAnalysisUnitsOptions) {
+  const unitRequest = parseUnitRequest(searchParams, { withCompare });
+  const requestKey = JSON.stringify(unitRequest);
+
   const [level, setLevel] = useState<HierarchyLevel>("department");
-  const [dataList, setDataList] = useState<SkillVectorRecord[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [dbError, setDbError] = useState<DbErrorInfo | null>(null);
+  const [loaded, setLoaded] = useState<LoadedUnits | null>(null);
+  const [selectedFor, setSelectedFor] = useState<LoadedUnits | null>(null);
+  const [request, setRequest] = useState<RequestState>(() => startRequest(requestKey, unitRequest));
 
   const [primaryId, setPrimaryId] = useState<string>("");
   const [compareId, setCompareId] = useState<string>("");
   const [isCompareEnabled, setIsCompareEnabled] = useState<boolean>(true);
   const [primaryFilter, setPrimaryFilter] = useState<UnivFilterValue>(ALL_UNIVERSITIES);
   const [compareFilter, setCompareFilter] = useState<UnivFilterValue>(ALL_UNIVERSITIES);
+  /** URL で指定されたが見つからなかった対象の名前 */
+  const [notFound, setNotFound] = useState<ResolvedRequest["missing"]>({});
 
-  // 1. データ取得
+  // 1. URL の指定を、名前の一覧と照合する
+  const isResolving = request.status === "resolving";
   useEffect(() => {
-    async function fetchData() {
-      setIsLoading(true);
-      if (!isSupabaseConfigured) {
-        setDbError({ key: "notConfigured" });
-        setDataList(mockData);
-        setIsLoading(false);
-        return;
-      }
+    if (!isResolving) return;
+    let cancelled = false;
+    fetchUnitIndex().then(({ index, dbError }) => {
+      if (cancelled) return;
+      const resolved = dbError ? NOTHING_SPECIFIED : resolveRequest(index, JSON.parse(requestKey) as UnitRequest);
+      setRequest({ key: requestKey, status: "ready", resolved, dbError });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isResolving, requestKey]);
 
-      try {
-        const tableName = `skill_vector_${level}`;
-        const { data, error } = await fetchSkillVectors(level);
+  // 2. データ取得（URL の指定を照合している間は待つ。単位が変わったら、前の単位の応答は捨てる）
+  const needsLoad = !isResolving && loaded?.level !== level;
+  useEffect(() => {
+    if (!needsLoad) return;
+    let cancelled = false;
+    loadUnits(level, mockData).then((result) => {
+      if (!cancelled) setLoaded(result);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [needsLoad, level, mockData]);
 
-        if (error) {
-          console.error(`Failed to fetch from ${tableName}:`, error);
-          setDbError({ key: "fetchFailed", params: { detail: error.message } });
-          setDataList(mockData);
-        } else if (!data || data.length === 0) {
-          setDbError({ key: "tableEmpty", params: { table: tableName } });
-          setDataList(mockData);
-        } else {
-          setDbError(null);
-          // 実験用レコード（gpt-5.6-terra等）と、分析の対象にしない学科・学部を除外
-          const validData = dropExcludedUnits(
-            data.filter((d) => !d.university_name.includes("gpt-")),
-            level
-          );
-          setDataList(validData.length > 0 ? validData : data);
-        }
-      } catch (err) {
-        console.error("Error in fetching skill vectors:", err);
-        setDbError({ key: "networkError", params: { detail: errorDetail(err) } });
-        setDataList(mockData);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    fetchData();
-  }, [level, mockData]);
-
-  // 2. 初期の対象の設定（URL クエリ優先、または先頭要素）
-  // データまたは URL クエリが変わったときに 1 度だけ、レンダー中に state を調整する
-  // （effect 内の setState による連鎖レンダーを避ける React 推奨のパターン）
-  const initKey = JSON.stringify([primary, compare]);
-  const [appliedInit, setAppliedInit] = useState<{ data: SkillVectorRecord[]; key: string } | null>(null);
-  if (dataList.length > 0 && (appliedInit?.data !== dataList || appliedInit.key !== initKey)) {
-    setAppliedInit({ data: dataList, key: initKey });
-
-    const nextPrimaryId = findByQuery(dataList, primary) || dataList[0].id;
-    const primaryRecord = dataList.find((d) => d.id === nextPrimaryId);
-    setPrimaryId(nextPrimaryId);
-    // 選択された対象の大学に合わせて大学フィルターを同期（リスト外リセットを防止）
-    setPrimaryFilter(filterForTarget(primaryFilter, primaryRecord));
-
-    if (compare) {
-      let nextCompareId = findByQuery(dataList, compare);
-      if (nextCompareId) {
-        setIsCompareEnabled(true);
-      } else {
-        // 比較対象がクエリにない場合は、基準と異なる大学のものを優先して初期選択
-        const diffUniv = dataList.find((d) => d.university_name !== primaryRecord?.university_name);
-        nextCompareId = diffUniv ? diffUniv.id : dataList[1]?.id || dataList[0].id;
-      }
-      setCompareId(nextCompareId);
-      setCompareFilter(filterForTarget(compareFilter, dataList.find((d) => d.id === nextCompareId)));
-    }
-  }
-
-  // 単位の変更：大学フィルターも全大学に戻す
-  const changeLevel = (next: HierarchyLevel) => {
-    setLevel(next);
+  const resetFilters = () => {
     setPrimaryFilter(ALL_UNIVERSITIES);
     setCompareFilter(ALL_UNIVERSITIES);
   };
+
+  /** 対象を選ぶ。指定がない（見つからない）ときは先頭の対象にする */
+  const applySelection = (units: LoadedUnits, target: ResolvedRequest) => {
+    const { list } = units;
+    const primaryRecord = list.find((d) => d.id === target.primaryId) ?? list[0];
+    setPrimaryId(primaryRecord.id);
+    // 選択された対象の大学に合わせて大学フィルターを同期（リスト外リセットを防止）
+    setPrimaryFilter(filterForTarget(primaryFilter, primaryRecord));
+
+    if (withCompare) {
+      // 比較対象の指定がないときは、基準と異なる大学のものを優先して初期選択
+      const compareRecord =
+        list.find((d) => d.id === target.compareId) ??
+        list.find((d) => d.university_name !== primaryRecord.university_name) ??
+        list[1] ??
+        list[0];
+      setCompareId(compareRecord.id);
+      setCompareFilter(filterForTarget(compareFilter, compareRecord));
+      if (target.compareId || target.missing.compare) setIsCompareEnabled(true);
+    }
+    // DB を読めずサンプルを表示しているときは、見つからないのが当然なので注意を出さない
+    setNotFound(units.dbError ? {} : target.missing);
+    setSelectedFor(units);
+  };
+
+  // 3. 対象の選択。URL またはデータが変わったときに1度だけ、レンダー中に state を調整する
+  // （effect 内の setState による連鎖レンダーを避ける React 推奨のパターン）
+  const current = loaded?.level === level ? loaded : null;
+  if (request.key !== requestKey) {
+    setRequest(startRequest(requestKey, unitRequest));
+  } else if (request.status === "ready") {
+    if (request.dbError && loaded?.dbError !== request.dbError) {
+      // 名前の一覧を読めないときは、データを読めないときと同じくサンプルを表示する
+      setLoaded({ level, list: mockData, dbError: request.dbError });
+    } else if (request.resolved.level && request.resolved.level !== level) {
+      setLevel(request.resolved.level);
+      resetFilters();
+    } else if (current && current.list.length > 0) {
+      const target = current.dbError ? resolveRequest(buildUnitIndex(mockData, "department"), unitRequest) : request.resolved;
+      applySelection(current, target);
+      setRequest({ ...request, status: "done" });
+    }
+  } else if (request.status === "done" && current && current.list.length > 0 && selectedFor !== current) {
+    applySelection(current, NOTHING_SPECIFIED);
+  }
+
+  /** 利用者が操作したら、まだ適用していない URL の指定は使わない */
+  const finishRequest = () => setRequest((prev) => ({ ...prev, status: "done" }));
+
+  // 単位の変更：大学フィルターも全大学に戻す
+  const changeLevel = (next: HierarchyLevel) => {
+    finishRequest();
+    setNotFound({});
+    setLevel(next);
+    resetFilters();
+  };
+
+  const dataList = loaded?.list ?? NO_UNITS;
 
   // 大学一覧（フィルターの選択肢。先頭の「全ての大学」は univSelectProps が付ける）
   const universityNames = useMemo(
@@ -153,24 +214,32 @@ export function useAnalysisUnits({ mockData, primary, compare }: UseAnalysisUnit
     [dataList, compareFilter, level]
   );
 
-  const primarySelection: UnitSelection = {
+  const primary: UnitSelection = {
     id: primaryId,
-    setId: setPrimaryId,
+    setId: (id) => {
+      setPrimaryId(id);
+      setNotFound((prev) => ({ ...prev, primary: undefined }));
+    },
     univFilter: primaryFilter,
     // フィルター変更：選択中の対象が一覧から外れる場合は先頭を選ぶ
     setUnivFilter: (next) => {
       setPrimaryFilter(next);
       setPrimaryId((prev) => keepOrFirstId(filterByUniversity(dataList, next, level), prev));
+      setNotFound((prev) => ({ ...prev, primary: undefined }));
     },
     options: primaryOptions,
   };
-  const compareSelection: UnitSelection = {
+  const compare: UnitSelection = {
     id: compareId,
-    setId: setCompareId,
+    setId: (id) => {
+      setCompareId(id);
+      setNotFound((prev) => ({ ...prev, compare: undefined }));
+    },
     univFilter: compareFilter,
     setUnivFilter: (next) => {
       setCompareFilter(next);
       setCompareId((prev) => keepOrFirstId(filterByUniversity(dataList, next, level), prev));
+      setNotFound((prev) => ({ ...prev, compare: undefined }));
     },
     options: compareOptions,
   };
@@ -179,12 +248,14 @@ export function useAnalysisUnits({ mockData, primary, compare }: UseAnalysisUnit
     level,
     changeLevel,
     dataList,
-    isLoading,
-    dbError,
+    /** 照合中と、今の単位のデータを待っている間は true（対象と大学フィルターの選択欄を無効にする） */
+    isLoading: isResolving || !current,
+    dbError: loaded?.dbError ?? null,
     universityNames,
-    primary: primarySelection,
-    compare: compareSelection,
+    primary,
+    compare,
     isCompareEnabled,
     setIsCompareEnabled,
+    notFound,
   };
 }

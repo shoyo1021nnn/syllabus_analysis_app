@@ -22,6 +22,7 @@ import {
 import SimilarityRanking from '@/components/charts/SimilarityRanking';
 import BackButton from '@/components/BackButton';
 import DatabaseErrorBanner from '@/components/DatabaseErrorBanner';
+import UnitNotFoundNotice from '@/components/UnitNotFoundNotice';
 import { useAnalysisUnits } from '@/lib/useAnalysisUnits';
 import { useAnalyticsContext } from '@/context/AnalyticsContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -137,15 +138,12 @@ type TargetFilter = 'all' | 'same' | 'diff';
 
 function SimilarityPageContent() {
   const searchParams = useSearchParams();
-  const queryId = searchParams.get('id') || searchParams.get('primaryId');
-  const queryDept = searchParams.get('dept') || searchParams.get('primaryDept');
-  const queryUniv = searchParams.get('univ') || searchParams.get('primaryUniv');
   const { setAnalyticsContext } = useAnalyticsContext();
   const { language, t } = useLanguage();
 
-  const { level, changeLevel, dataList, isLoading, dbError, universityNames, primary } = useAnalysisUnits({
+  const { level, changeLevel, dataList, isLoading, dbError, universityNames, primary, notFound } = useAnalysisUnits({
     mockData: MOCK_DEPARTMENTS,
-    primary: { id: queryId, dept: queryDept, univ: queryUniv },
+    searchParams,
   });
   const {
     id: targetId,
@@ -269,6 +267,7 @@ function SimilarityPageContent() {
       const topSkills = extractTopSkills(vec, 3);
       return {
         rank: r.rank,
+        compareId: r.id,
         label: r.label,
         university: r.university_name,
         score: Number(r.score.toFixed(4)),
@@ -348,7 +347,9 @@ function SimilarityPageContent() {
         ? `Base: ${targetLabel} (Metric: ${currentMetricName}, Target Skills: ${vectorTarget})`
         : `基準対象: ${targetLabel}（計算指標: ${currentMetricName}、対象スキル: ${vectorTarget}）`,
       details: {
+        // 遷移先のボタンで使う ID（/api/chat のプロンプトが primaryId / compareId を優先するように指示している）
         target: {
+          primaryId: targetRecord.id,
           label: targetLabel,
           university: targetRecord.university_name,
           subjectCount: targetRecord.subject_count,
@@ -396,6 +397,9 @@ function SimilarityPageContent() {
         <DatabaseErrorBanner error={dbError} />
       )}
 
+      {/* リンクで指定された対象が見つからないときの注意 */}
+      <UnitNotFoundNotice notFound={notFound} level={level} />
+
       {/* コントロールパネル */}
       <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
         {/* 基準対象の選択 */}
@@ -406,6 +410,7 @@ function SimilarityPageContent() {
               <SearchableSelect
                 label={t('common.filterUniv', '大学で絞り込み:')}
                 {...univSelectProps(universityNames, selectedUnivFilter, allUnivLabel, handleUnivFilterChange)}
+                disabled={isLoading}
                 placeholder={t('analytics.radar.searchUniv', '大学名を検索・選択...')}
                 colorScheme="teal"
               />
@@ -632,7 +637,7 @@ function SimilarityPageContent() {
                     </td>
                     <td className="py-2.5 px-3 text-center">
                       <Link
-                        href={`/analytics/radar_chart?primaryId=${targetRecord.id}&compareId=${item.id}`}
+                        href={`/analytics/radar_chart?level=${level}&primaryId=${targetRecord.id}&compareId=${item.id}`}
                         className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md text-xs font-medium bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition shadow-xs border border-teal-200/60 dark:border-teal-800"
                         title={t('analytics.similarity.tableAction', 'レーダー比較')}
                       >

@@ -23,6 +23,7 @@ import DualChartExportButton from '@/components/charts/DualChartExportButton';
 import RadarLegend, { RadarLegendItem } from '@/components/charts/RadarLegend';
 import BackButton from '@/components/BackButton';
 import DatabaseErrorBanner from '@/components/DatabaseErrorBanner';
+import UnitNotFoundNotice from '@/components/UnitNotFoundNotice';
 import { useAnalysisUnits } from '@/lib/useAnalysisUnits';
 import { useAnalyticsContext } from '@/context/AnalyticsContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -161,13 +162,11 @@ const STOP_REASON_FALLBACK: Record<GreedyStopReason, string> = {
 function GreedyTeamContent() {
   const { language, t } = useLanguage();
   const searchParams = useSearchParams();
-  const queryDept = searchParams.get('dept');
-  const queryUniv = searchParams.get('univ');
   const { setAnalyticsContext } = useAnalyticsContext();
 
-  const { level, changeLevel, dataList, isLoading, dbError, universityNames, primary } = useAnalysisUnits({
+  const { level, changeLevel, dataList, isLoading, dbError, universityNames, primary, notFound } = useAnalysisUnits({
     mockData: MOCK_DEPARTMENTS,
-    primary: { dept: queryDept, univ: queryUniv },
+    searchParams,
   });
   const {
     id: initialId,
@@ -429,6 +428,7 @@ function GreedyTeamContent() {
         ? `Origin: ${initialLabel} Greedy Team Simulation (${teamResult.teamMembers.length} orgs including origin, ${metricName}: ${(teamResult.finalScore * 100).toFixed(1)}%)`
         : `起点: ${initialLabel} のGreedyチーム編成シミュレーション（起点を含め${teamResult.teamMembers.length}組織、${metricName}: ${(teamResult.finalScore * 100).toFixed(1)}%）`,
       details: {
+        primaryId: teamResult.initialMember.id,
         initial: initialLabel,
         teamSize: teamResult.teamMembers.length,
         addedCount: teamResult.steps.length,
@@ -449,6 +449,7 @@ function GreedyTeamContent() {
         teamMembers: teamResult.teamMembers.map((m) => m.label),
         steps: teamResult.steps.map((s) => ({
           step: s.step,
+          compareId: s.addedMember.id,
           added: s.addedMember.label,
           coverage: round4(s.coverage),
           balance: round4(s.balance),
@@ -494,6 +495,9 @@ function GreedyTeamContent() {
         <DatabaseErrorBanner error={dbError} />
       )}
 
+      {/* リンクで指定された対象が見つからないときの注意 */}
+      <UnitNotFoundNotice notFound={notFound} level={level} />
+
       {/* コントロールパネル */}
       <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4">
         {/* 起点組織選択 */}
@@ -504,6 +508,7 @@ function GreedyTeamContent() {
               <SearchableSelect
                 label={t('macro.bestPair.filterUniv', '大学で絞り込み:')}
                 {...univSelectProps(universityNames, selectedUnivFilter, allUnivLabel, handleUnivFilterChange)}
+                disabled={isLoading}
                 placeholder={t('macro.complementation.searchPlaceholder', '大学名を検索・選択...')}
                 colorScheme="orange"
               />

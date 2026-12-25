@@ -18,6 +18,7 @@ import { useAcademicUnitModal } from '@/context/AcademicUnitModalContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { KNOWLEDGE_SKILLS, GENERAL_SKILLS } from '@/lib/vectorUtils';
 import { canOpenInAnalysis, EXCLUDED_FACULTIES } from '@/lib/excludedUnits';
+import { unitLinkQuery } from '@/lib/unitResolver';
 import { toSkillRatios } from '@/lib/skillRatio';
 
 export default function AcademicUnitInfoModal() {
@@ -336,7 +337,7 @@ export default function AcademicUnitInfoModal() {
             {canOpenInAnalysis(universityName, facultyName, departmentName) ? (
               <>
                 <Link
-                  href={`/analytics/radar_chart?primaryUniv=${encodeURIComponent(universityName)}&primaryDept=${encodeURIComponent(departmentName || facultyName || '')}`}
+                  href={`/analytics/radar_chart?${unitLinkQuery(universityName, facultyName, departmentName)}`}
                   onClick={closeUnitInfo}
                   className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300 dark:hover:bg-teal-900 transition border border-teal-200 dark:border-teal-800"
                 >
@@ -345,7 +346,7 @@ export default function AcademicUnitInfoModal() {
                 </Link>
 
                 <Link
-                  href={`/analytics/similarity?primaryUniv=${encodeURIComponent(universityName)}&primaryDept=${encodeURIComponent(departmentName || facultyName || '')}`}
+                  href={`/analytics/similarity?${unitLinkQuery(universityName, facultyName, departmentName)}`}
                   onClick={closeUnitInfo}
                   className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 transition border border-slate-200 dark:border-slate-700"
                 >

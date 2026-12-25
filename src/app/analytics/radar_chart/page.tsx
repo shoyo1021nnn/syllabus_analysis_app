@@ -19,6 +19,7 @@ import DualChartExportButton from '@/components/charts/DualChartExportButton';
 import RadarLegend, { RadarLegendItem } from '@/components/charts/RadarLegend';
 import BackButton from '@/components/BackButton';
 import DatabaseErrorBanner from '@/components/DatabaseErrorBanner';
+import UnitNotFoundNotice from '@/components/UnitNotFoundNotice';
 import { useAnalysisUnits } from '@/lib/useAnalysisUnits';
 import { useAnalyticsContext } from '@/context/AnalyticsContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -103,26 +104,14 @@ const getTopSkills = (vec: number[], skills: typeof KNOWLEDGE_SKILLS, language: 
 
 function RadarChartContent() {
   const searchParams = useSearchParams();
-  const queryPrimaryId = searchParams.get('primaryId');
-  const queryCompareId = searchParams.get('compareId');
-  const queryDept = searchParams.get('dept');
-  const queryUniv = searchParams.get('univ');
-  const queryPrimaryDept = searchParams.get('primaryDept');
-  const queryPrimaryUniv = searchParams.get('primaryUniv');
-  const queryCompareDept = searchParams.get('compareDept');
-  const queryCompareUniv = searchParams.get('compareUniv');
   const { setAnalyticsContext } = useAnalyticsContext();
   const { language, t } = useLanguage();
   const allUnivLabel = t('common.allUniversities', '全ての大学');
 
   const {
     level, changeLevel, dataList, isLoading, dbError, universityNames,
-    primary, compare, isCompareEnabled, setIsCompareEnabled,
-  } = useAnalysisUnits({
-    mockData: MOCK_DEPARTMENTS,
-    primary: { id: queryPrimaryId, dept: queryPrimaryDept || queryDept, univ: queryPrimaryUniv || queryUniv },
-    compare: { id: queryCompareId, dept: queryCompareDept, univ: queryCompareUniv },
-  });
+    primary, compare, isCompareEnabled, setIsCompareEnabled, notFound,
+  } = useAnalysisUnits({ mockData: MOCK_DEPARTMENTS, searchParams, withCompare: true });
   // 対象1 (基準) & 対象2 (比較)
   const {
     id: primaryId, setId: setPrimaryId, univFilter: primaryUnivFilter,
@@ -354,6 +343,7 @@ function RadarChartContent() {
         viewMode,
         normalization: isEn ? 'L1 Normalization (Knowledge and Generic each total 100%)' : 'L1正規化（知識・汎用それぞれ合計100%の構成比率）',
         primary: {
+          primaryId: primaryRecord.id,
           name: primaryName,
           subjectCount: primaryRecord.subject_count,
           topKnowledge: primaryTopK5.map((s) => `${s.name}: ${s.val}%`),
@@ -362,6 +352,7 @@ function RadarChartContent() {
         ...(compareName && compareRecord
           ? {
               compare: {
+                compareId: compareRecord.id,
                 name: compareName,
                 subjectCount: compareRecord.subject_count,
                 topKnowledge: compareTopK5.map((s) => `${s.name}: ${s.val}%`),
@@ -424,6 +415,9 @@ function RadarChartContent() {
       {dbError && (
         <DatabaseErrorBanner error={dbError} />
       )}
+
+      {/* リンクで指定された対象が見つからないときの注意 */}
+      <UnitNotFoundNotice notFound={notFound} level={level} />
 
       {/* コントロールパネル */}
       <div className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
@@ -500,6 +494,7 @@ function RadarChartContent() {
                 <SearchableSelect
                   label={t('analytics.radar.univFilterPrimary', '大学絞り込み (基準):')}
                   {...univSelectProps(universityNames, primaryUnivFilter, allUnivLabel, handlePrimaryUnivFilterChange)}
+                  disabled={isLoading}
                   placeholder={t('analytics.radar.searchUniv', '大学名を検索・選択...')}
                   colorScheme="teal"
                 />
@@ -560,6 +555,7 @@ function RadarChartContent() {
                     <SearchableSelect
                       label={t('analytics.radar.univFilterCompare', '大学絞り込み (比較):')}
                       {...univSelectProps(universityNames, compareUnivFilter, allUnivLabel, handleCompareUnivFilterChange)}
+                      disabled={isLoading}
                       placeholder={t('analytics.radar.searchUniv', '大学名を検索・選択...')}
                       colorScheme="orange"
                     />
