@@ -21,7 +21,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## 技術スタック
 - Next.js 16（App Router, TypeScript）、Tailwind CSS v4
 - react-resizable-panels（左 67% 分析画面：右 33% エージェントパネル）
-- Vercel AI SDK（`ai` v7 / `@ai-sdk/react`、`/api/chat` で `gpt-4o-mini` をストリーミング）
+- Vercel AI SDK（`ai` v7 / `@ai-sdk/react`、`/api/chat` で `gpt-6-luna` をストリーミング）
 - Supabase（PostgreSQL、ブラウザから直接クエリ）
 - ECharts（`echarts-for-react`）
 
