@@ -21,7 +21,7 @@ npm test        # 計算と照合の自動テスト（Vitest。1回実行して�
 
 変更後は最低限 `npm test`、`npm run lint`（0 errors / 0 warnings を維持）、`npm run build` を実行する。
 
-- テストの対象は `src/lib/vectorUtils.ts` の計算、`src/lib/universityVectors.ts` の大学の値、`src/lib/skillRatio.ts` の差の順位、`src/lib/unitResolver.ts` の照合だけ（`src/lib/__tests__/`）。画面、`/api/chat`、PDF 取り込みのテストはない。Supabase と OpenAI には接続せず、`.env.local` も読まない。
+- テストの対象は `src/lib/vectorUtils.ts` の計算、`src/lib/universityVectors.ts` の大学の値、`src/lib/skillRatio.ts` の差の順位、`src/lib/unitResolver.ts` の照合、`src/lib/useAnalysisUnits.ts` の URL の指定を適用するかの判断だけ（`src/lib/__tests__/`）。画面、`/api/chat`、PDF 取り込みのテストはない。Supabase と OpenAI には接続せず、`.env.local` も読まない。
 - テストが失敗したときは、期待値を今の出力に合わせて直さない。期待値は手計算か下の「計算ロジックの要点」から求めたもので、失敗は計算が変わったことを示す。
 - Windows で全テストが `Cannot read properties of undefined (reading 'config')` で失敗するときは、作業フォルダのドライブ文字が小文字（`c:\`）になっている。`cd C:\...` と大文字で開き直して実行する（Vitest が2つのパスで読み込まれるため）。
 
@@ -81,7 +81,7 @@ src/
                     recordFields.ts（階層混在レコードの列アクセス）, postgrestFilter.ts（.or() のエスケープ）,
                     excludedUnits.ts（分析の対象にしない学科・学部）, useAnalysisUnits.ts（分析5ページの単位の切り替え・読み込み・初期の対象の選択）, fetchSkillVectors.ts（その中のデータ取得）, unitResolver.ts（URL の指定と対象の照合）, fetchUnitIndex.ts（照合に使う名前の一覧）, universityVectors.ts（大学の値の計算）, skillRatio.ts（表示用の構成比 % と、AI に渡す差の大きい順）, chartTheme.ts（グラフの文字・罫線の色。OS のダーク設定で切り替える）,
                     radarLabels.ts（画面のレーダーの軸名の折り返しと半径。PNG の保存では使わない）
-  lib/__tests__/    vectorUtils.ts、universityVectors.ts、skillRatio.ts、unitResolver.ts の自動テスト（機能ごとに分割。共通の架空データは helpers.ts）
+  lib/__tests__/    vectorUtils.ts、universityVectors.ts、skillRatio.ts、unitResolver.ts、useAnalysisUnits.ts の自動テスト（機能ごとに分割。共通の架空データは helpers.ts）
   locales/          ja.ts, en.ts
   types/            database.ts（DB 型）, actions.ts（AI アクション型）
 docs/               nginx-rate-limit.md（学内 VM の Nginx limit_req 設定例）
@@ -127,7 +127,8 @@ docs/               nginx-rate-limit.md（学内 VM の Nginx limit_req 設定�
   - ID と一緒に渡された名前は、別の対象の名前として実在するときだけ食い違いとみなす。一覧にない名前（英訳など）は無視して ID を使う。
   - `level=department|faculty|university` は単位を明示するクエリで、指定があれば優先する。学科名と学部名が同じ単位が18件あるので、アプリ自身のリンクは `unitLinkQuery()` で作り、必ず `level` を付ける。
   - 見つからないときは、`UnitNotFoundNotice` で名前を示し、初期の対象を表示する。別の対象を黙って開かない。レーダーの比較対象は、基準の単位の中だけで探す。
-  - 指定の適用は、同じ URL につき1回（`useAnalysisUnits.ts`）。適用する前に利用者が単位を変えたら、利用者の操作を優先する。
+  - 指定を適用するのは、自分の画面にいる間に URL が変わったときと、ほかの画面から戻ったときの、それぞれ1回（`useAnalysisUnits.ts` の `decideUrlAction`）。戻ったときに URL に指定がなければ、利用者が選んでいた単位と対象を残す。適用する前に利用者が単位を変えたら、利用者の操作を優先する。
+  - 離れた画面も裏に残り（Next.js の Activity。3画面まで）、`useSearchParams` と `usePathname` にはほかの画面の URL が入る。今のパスが自分の画面でない間は、URL を自分の指定として読まない。
 - 新しい遷移先を追加するときは、`/api/chat` のプロンプト内の `targetPage` 一覧と、受け側ページのクエリ処理を両方更新する。
 - システムプロンプトの 24 スキル一覧は `KNOWLEDGE_SKILLS` / `GENERAL_SKILLS` と一致させる。
 

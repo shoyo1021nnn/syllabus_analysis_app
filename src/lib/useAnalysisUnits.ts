@@ -1,3 +1,4 @@
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { HierarchyLevel, SkillVectorDepartment, SkillVectorRecord } from "@/types/database";
 import { DbErrorInfo, errorDetail } from "@/lib/dbError";
@@ -47,6 +48,7 @@ interface LoadedUnits {
  */
 interface RequestState {
   key: string;
+  request: UnitRequest;
   status: "resolving" | "ready" | "done";
   resolved: ResolvedRequest;
   dbError: DbErrorInfo | null;
@@ -57,8 +59,33 @@ const NOTHING_SPECIFIED: ResolvedRequest = { level: null, primaryId: null, compa
 
 const startRequest = (key: string, request: UnitRequest): RequestState =>
   needsUnitIndex(request)
-    ? { key, status: "resolving", resolved: NOTHING_SPECIFIED, dbError: null }
-    : { key, status: "ready", resolved: resolveRequest([], request), dbError: null };
+    ? { key, request, status: "resolving", resolved: NOTHING_SPECIFIED, dbError: null }
+    : { key, request, status: "ready", resolved: resolveRequest([], request), dbError: null };
+
+/**
+ * URL の指定を適用するかを決める。
+ * apply：（もう一度）適用する ／ keepSelection：URL は変わったが、選んでいた単位と対象を残す ／ none：何もしない
+ *
+ * 離れた画面も裏に残り、ほかの画面の URL が見える（Next.js の Activity）。自分の画面でない間は URL を読まない。
+ */
+export function decideUrlAction(state: {
+  /** 今のパスが自分の画面か */
+  isOwnPage: boolean;
+  /** ほかの画面から戻ったところか */
+  hasReturned: boolean;
+  /** URL に対象か単位の指定があるか */
+  isSpecified: boolean;
+  /** URL の指定が、前に読んだものと同じか */
+  isSameRequest: boolean;
+  /** 前に読んだ指定の適用が終わっているか */
+  isDone: boolean;
+}): "apply" | "keepSelection" | "none" {
+  if (!state.isOwnPage) return "none";
+  if (state.hasReturned && state.isSpecified) return "apply";
+  if (state.isSameRequest) return "none";
+  // 適用が終わる前に離れたときは、残す選択がまだないので、今の URL で始め直す
+  return state.hasReturned && state.isDone ? "keepSelection" : "apply";
+}
 
 async function loadUnits(level: HierarchyLevel, mockData: SkillVectorDepartment[]): Promise<LoadedUnits> {
   const mock = (dbError: DbErrorInfo): LoadedUnits => ({ level, list: mockData, dbError });
@@ -88,12 +115,18 @@ async function loadUnits(level: HierarchyLevel, mockData: SkillVectorDepartment[
  * 分析5画面（類似度・レーダー・マクロ支援）に共通の、単位（学科・学部・大学）の切り替え、
  * データの読み込み、初期の対象の選択、大学フィルターをまとめた hook。
  *
- * URL の指定は、同じ URL につき1回だけ適用する。先に名前の一覧で単位と対象を決め（unitResolver.ts）、
- * その単位のデータが届いてから選ぶ。適用する前に利用者が単位を変えたときは、利用者の操作を優先する。
+ * URL の指定は、URL が変わったときと、ほかの画面から戻ったときに1回だけ適用する（decideUrlAction）。
+ * 先に名前の一覧で単位と対象を決め（unitResolver.ts）、その単位のデータが届いてから選ぶ。
+ * 適用する前に利用者が単位を変えたときは、利用者の操作を優先する。
  */
 export function useAnalysisUnits({ mockData, searchParams, withCompare = false }: UseAnalysisUnitsOptions) {
   const unitRequest = parseUnitRequest(searchParams, { withCompare });
   const requestKey = JSON.stringify(unitRequest);
+
+  const pathname = usePathname();
+  const [ownPath] = useState(pathname);
+  const isOwnPage = pathname === ownPath;
+  const [isAway, setIsAway] = useState(false);
 
   const [level, setLevel] = useState<HierarchyLevel>("department");
   const [loaded, setLoaded] = useState<LoadedUnits | null>(null);
@@ -115,13 +148,17 @@ export function useAnalysisUnits({ mockData, searchParams, withCompare = false }
     let cancelled = false;
     fetchUnitIndex().then(({ index, dbError }) => {
       if (cancelled) return;
-      const resolved = dbError ? NOTHING_SPECIFIED : resolveRequest(index, JSON.parse(requestKey) as UnitRequest);
-      setRequest({ key: requestKey, status: "ready", resolved, dbError });
+      setRequest((prev) => ({
+        ...prev,
+        status: "ready",
+        resolved: dbError ? NOTHING_SPECIFIED : resolveRequest(index, prev.request),
+        dbError,
+      }));
     });
     return () => {
       cancelled = true;
     };
-  }, [isResolving, requestKey]);
+  }, [isResolving, request.key]);
 
   // 2. データ取得（URL の指定を照合している間は待つ。単位が変わったら、前の単位の応答は捨てる）
   const needsLoad = !isResolving && loaded?.level !== level;
@@ -168,8 +205,19 @@ export function useAnalysisUnits({ mockData, searchParams, withCompare = false }
   // 3. 対象の選択。URL またはデータが変わったときに1度だけ、レンダー中に state を調整する
   // （effect 内の setState による連鎖レンダーを避ける React 推奨のパターン）
   const current = loaded?.level === level ? loaded : null;
-  if (request.key !== requestKey) {
+  const urlAction = decideUrlAction({
+    isOwnPage,
+    hasReturned: isAway,
+    isSpecified: needsUnitIndex(unitRequest) || Boolean(unitRequest.level),
+    isSameRequest: request.key === requestKey,
+    isDone: request.status === "done",
+  });
+  if (isAway === isOwnPage) setIsAway(!isOwnPage);
+  if (urlAction === "apply") {
     setRequest(startRequest(requestKey, unitRequest));
+  } else if (urlAction === "keepSelection") {
+    setRequest({ ...startRequest(requestKey, unitRequest), status: "done" });
+    setNotFound({});
   } else if (request.status === "ready") {
     if (request.dbError && loaded?.dbError !== request.dbError) {
       // 名前の一覧を読めないときは、データを読めないときと同じくサンプルを表示する
@@ -178,7 +226,7 @@ export function useAnalysisUnits({ mockData, searchParams, withCompare = false }
       setLevel(request.resolved.level);
       resetFilters();
     } else if (current && current.list.length > 0) {
-      const target = current.dbError ? resolveRequest(buildUnitIndex(mockData, "department"), unitRequest) : request.resolved;
+      const target = current.dbError ? resolveRequest(buildUnitIndex(mockData, "department"), request.request) : request.resolved;
       applySelection(current, target);
       setRequest({ ...request, status: "done" });
     }
